@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1342f5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="چالش خنده">
+<title>چالش خنده · میسویک</title>
+<link rel="preload" href="fonts/Vazirmatn.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="tube.png" as="image">
+<link rel="preload" href="logo-white.png" as="image">
+<script src="vendor/gsap.min.js" defer></script>
+<style>
+  @font-face{font-family:Vazirmatn;src:url(fonts/Vazirmatn.woff2) format('woff2');font-weight:100 900;font-display:block}
+  :root{--blue:#1342f5;--deep:#0a23a8;--sky:#4cc8ff;--red:#ff2d3a;--ease:cubic-bezier(.2,.8,.2,1)}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--deep);color:#fff;font-family:Vazirmatn,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased}
+  [hidden]{display:none!important}
+  svg.i{width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  #stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#050c3a}
+  canvas{display:block}
+  video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+  .screen{position:fixed;top:0;bottom:0;width:min(100vw, calc(100dvh * 9 / 16));left:calc(50% - min(50vw, 100dvh * 9 / 32));overflow:hidden;background:radial-gradient(130% 90% at 75% 15%,#2b60ff,var(--blue) 45%,var(--deep))}
+  .grain::after{content:"";position:absolute;inset:-50%;pointer-events:none;opacity:.18;mix-blend-mode:overlay;z-index:5;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1s steps(4) infinite}
+  @keyframes grain{25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
+
+  /* loader */
+  #loader{position:fixed;inset:0;z-index:20;background:var(--blue);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+  #loader img{width:min(56vw,260px)}
+  #loader .track{width:min(56vw,260px);height:2px;background:rgba(255,255,255,.25);overflow:hidden}
+  #loader .fill{height:100%;width:100%;background:#fff;transform-origin:right;transform:scaleX(0)}
+  #loader .num{font-weight:900;font-size:15px;letter-spacing:.05em;opacity:.8}
+
+  /* intro */
+  .bar{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:max(18px,env(safe-area-inset-top)) 22px 14px;z-index:6}
+  .bar img{height:17px;display:block}
+  .tag{font-size:13px;font-weight:800;background:rgba(255,255,255,.16);padding:5px 12px;border-radius:999px}
+  .hero{position:absolute;inset:-8% 0 0;z-index:0;background:center top/cover no-repeat}
+  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,35,168,.35) 0%,rgba(10,35,168,0) 30%,rgba(10,35,168,0) 48%,rgba(8,26,130,.92) 72%,#081a82 100%)}
+  .giant{position:absolute;left:0;right:0;top:calc(14% + 2vh);text-align:center;font-weight:900;font-size:min(60vw,360px);line-height:1;letter-spacing:-.03em;margin:0;z-index:1;white-space:nowrap}
+  .giant .r{color:var(--red)}
+  .tubewrap{position:absolute;left:50%;top:13%;height:47%;aspect-ratio:271/819;transform:translateX(-50%);z-index:2;pointer-events:none}
+  .tubewrap img{height:100%;width:100%;display:block;transform:rotate(-12deg);filter:drop-shadow(0 40px 50px rgba(0,0,50,.5))}
+  .has-hero .giant,.has-hero .tubewrap{display:none}
+  .title{position:absolute;left:22px;right:22px;bottom:calc(31% + 84px);margin:0;text-align:center;font-weight:900;font-size:clamp(40px,12vw,64px);line-height:1;z-index:3;text-shadow:0 8px 30px rgba(0,0,60,.4)}
+  .title .r{color:var(--red);background:#fff;padding:0 .18em;border-radius:.18em;display:inline-block;transform:rotate(-3deg)}
+  .sub{position:absolute;left:22px;right:22px;bottom:31%;margin:0;text-align:center;font-size:clamp(14px,4vw,18px);line-height:1.8;font-weight:500;z-index:3}
+  .sub b{font-weight:900}
+  .marquee{position:absolute;left:-10%;right:-10%;bottom:20%;transform:rotate(-4deg);background:#fff;color:var(--blue);padding:12px 0;overflow:hidden;z-index:3;box-shadow:0 20px 40px rgba(0,0,60,.3)}
+  .marquee .track{display:flex;width:max-content;font-weight:900;font-size:20px;white-space:nowrap;animation:mq 18s linear infinite}
+  .marquee span{padding:0 14px}
+  .marquee i{font-style:normal;color:var(--red)}
+  @keyframes mq{to{transform:translateX(50%)}}
+  .start{position:absolute;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;border:0;border-radius:999px;padding:18px 46px;min-width:230px;background:var(--red);color:#fff;font:900 21px Vazirmatn,sans-serif;cursor:pointer;box-shadow:0 18px 40px rgba(120,0,20,.35);transition:transform .25s var(--ease);overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap}
+  .start:active:not(:disabled){transform:translateX(-50%) scale(.94)}
+  .start:disabled{cursor:default}
+  .start .bar-fill{position:absolute;inset:0;background:rgba(255,255,255,.3);transform-origin:right;transform:scaleX(0)}
+  .start.loading .bar-fill{transition:transform 4s cubic-bezier(.1,.7,.2,1);transform:scaleX(.92)}
+  .start.done .bar-fill{transition:transform .25s ease-out;transform:scaleX(1)}
+  .start.loading{animation:pulse 1s ease-in-out infinite}
+  @keyframes pulse{50%{box-shadow:0 18px 50px rgba(255,45,58,.65)}}
+  .start>*{position:relative}
+  .note{position:absolute;left:28px;right:28px;bottom:calc(max(26px,env(safe-area-inset-bottom)) + 74px);text-align:center;font-size:11.5px;line-height:1.7;opacity:.75;z-index:4;margin:0;white-space:normal}
+  #ios{position:absolute;left:14px;right:14px;top:calc(max(18px,env(safe-area-inset-top)) + 46px);z-index:8;margin:0;background:#fff;color:#0a23a8;border-radius:16px;padding:12px 16px 12px 40px;font-size:13.5px;line-height:1.8;box-shadow:0 14px 36px rgba(0,0,60,.35)}
+  #ios b{font-weight:900}#ios svg{vertical-align:-3px;color:var(--blue)}
+  #ios button{position:absolute;left:8px;top:8px;border:0;background:none;font:900 18px Vazirmatn;color:#8890b0;cursor:pointer}
+  #err{position:absolute;left:22px;right:22px;top:12%;z-index:7;margin:0;background:#fff;color:#a0001a;border-radius:14px;padding:12px 16px;font-size:14px;line-height:1.8;text-align:center}
+
+  /* result */
+  #result{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:60px 20px 24px}
+  #result h2{margin:0;font-weight:900;font-size:clamp(34px,10vw,52px);line-height:1}
+  .card{transform:rotate(-3deg)}
+  #shot{display:block;max-height:50dvh;max-width:70vw;border:8px solid #fff;border-radius:16px;box-shadow:0 30px 60px rgba(0,0,50,.5)}
+  .guide{margin:0;max-width:330px;text-align:center;font-size:15.5px;line-height:1.9}
+  .guide b{display:block;font-weight:900;font-size:17px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .pill{font:800 16px Vazirmatn,sans-serif;border:0;border-radius:999px;padding:13px 22px;background:#fff;color:var(--blue);cursor:pointer;text-decoration:none;transition:transform .2s var(--ease);display:inline-flex;align-items:center;gap:8px}
+  .pill:active{transform:scale(.95)}
+  .pill.red{background:var(--red);color:#fff;box-shadow:0 12px 30px rgba(150,0,20,.35)}
+  .pill.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.6" cy="6.4" r=".6" fill="currentColor"/></symbol>
+  <symbol id="i-again" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+</svg>
+<div id="stage"><canvas id="c" width="1080" height="1920"></canvas></div>
+<video id="v" playsinline muted autoplay></video>
+
+<div id="loader"><img src="logo-white.png" alt="MISSWAKE"><div class="track"><div class="fill"></div></div><div class="num">۰٪</div></div>
+
+<section class="screen grain" id="intro">
+  <div class="hero" id="hero"></div>
+  <div class="bar"><img src="logo-white.png" alt="MISSWAKE"><span class="tag">چالش خنده</span></div>
+  <h1 class="giant">بخن<span class="r">د</span></h1>
+  <div class="tubewrap"><img src="tube.png" alt="تیوب خمیردندان میسویک"></div>
+  <h2 class="title">چالش <span class="r">خنده</span></h2>
+  <p class="sub">بلند بخند و <b>دندونات رو نشون بده</b>؛<br>نوار که قرمز شد، عکست آماده‌ست.</p>
+  <div class="marquee" aria-hidden="true"><div class="track"></div></div>
+  <p class="note">دوربین و میکروفون فقط روی گوشی خودت کار می‌کنن؛ چیزی جایی فرستاده نمی‌شه.</p>
+  <button class="start" id="go"><span class="bar-fill"></span><svg class="i"><use href="#i-play"/></svg><span class="lbl">شروع چالش</span></button>
+  <p id="err" hidden></p>
+  <p id="ios" hidden><button aria-label="بستن">×</button><b>نصبش کن، مثل اپ:</b> دکمهٔ اشتراک
+    <svg class="i" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>
+    پایین سافاری رو بزن و <b dir="ltr" style="white-space:nowrap">Add to Home Screen</b> رو انتخاب کن.</p>
+</section>
+
+<section class="screen grain" id="result" hidden>
+  <div class="bar"><img src="logo-white.png" alt="MISSWAKE"><span class="tag">چالش خنده</span></div>
+  <h2>رکورد زدی!</h2>
+  <div class="card"><img id="shot" alt="عکس خندهٔ تو"></div>
+  <div class="row">
+    <button class="pill red" id="share"><svg class="i"><use href="#i-share"/></svg>استوری کن</button>
+    <a class="pill" id="save" download="misswake-laugh.jpg"><svg class="i"><use href="#i-down"/></svg>ذخیره</a>
+    <button class="pill ghost" id="again"><svg class="i"><use href="#i-again"/></svg>دوباره</button>
+  </div>
+</section>
+
+<script type="module">
+// ================= Tuning knobs =================
+const CFG = {
+  AUTO_CALIBRATE: true, // measure the room during the countdown and set the meter from it
+  NOISE_MARGIN_DB: 5,   // meter starts this far above the room noise
+  RANGE_DB: 28,         // ...and is full this far above that
+  MIN_DB: -55, MAX_DB: -12, // used when auto-calibration is off
+  RED_ZONE: 0.85,       // share of the meter that counts as the red zone
+  HOLD_MS: 500,         // must stay in the red this long to win
+  ATTACK: 0.35, RELEASE: 0.06,
+  NEED_TEETH: true,     // when the face model is ready, the meter can't reach red without visible teeth
+  NO_TEETH_CAP: 0.72,
+  TEETH_MIN: 0.16,      // share of the open mouth that must look like teeth
+  FACE_LIB: './vendor/vision_bundle.mjs',          // everything ships inside the app: works offline
+  FACE_WASM: new URL('./vendor/wasm', location.href).href,
+  FACE_MODEL: './vendor/face_landmarker.task',
+  OFFER_TOP: 'با انتشار این پست،',                       // offer stickers on the story image
+  OFFER_MAIN: ['برات ', 'میسویک', ' می‌فرستیم!'],          // middle part is highlighted
+  MENTION: 'یادت نره ما رو منشن کنی!',
+  HERO: 'hero.jpg',     // intro background art; leave '' to use the tube layout
+  ROAST_MS: 1900,       // how often the cheeky line changes
+};
+const ROAST = {
+  low:   ['عمراً بتونی!', 'این خنده بود یا سرفه؟', 'برو رفیقاتم بیار!', 'صدات نمیاد، بلندتر!', 'خجالت نکش، بخند!'],
+  mid:   ['داره گرم می‌شه…', 'همین؟ مطمئنی؟', 'یه کم دیگه، کم نیار!', 'بیشتر، بیشتر!'],
+  high:  ['اوه اوه، داری می‌رسی!', 'همسایه‌ها شنیدن!', 'نزدیکه، ول نکن!'],
+  teeth: ['دندونا رو نشون بده!', 'بی‌دندون قبول نیست!', 'لبخند سفیدت کو؟'],
+};
+const DEBUG = location.search.includes('debug');
+const DEV = location.search.includes('dev');          // ?dev: control panel, no laughing needed
+const dev = { manual: true, level: 0, teeth: 'yes' };
+if (location.search.includes('timers')) {           // test hook: run without rAF in hidden preview panes
+  window.requestAnimationFrame = cb => setTimeout(() => cb(performance.now()), 16);
+}
+
+// ================= Setup =================
+const W = 1080; let H = 1920;                       // H follows the screen's shape; the story export is 1920
+const BLUE = '#1342f5', DEEP = '#0a23a8', SKY = '#4cc8ff', RED = '#ff2d3a';
+const FONT = 'Vazirmatn';
+const fa = n => Math.round(n).toLocaleString('fa-IR');
+const $ = id => document.getElementById(id);
+const c = $('c'), ctx = c.getContext('2d'), video = $('v');
+const img = src => { const i = new Image(); i.src = src; return i; };
+const tubeImg = img('tube.png'), logoW = img('logo-white.png');
+
+let state = 'idle', level = 0, shown = 0, db = -100, redSince = 0, wonAt = 0, countAt = 0, confetti = [];
+let minDb = CFG.MIN_DB, maxDb = CFG.MAX_DB, noise = [];
+let stream = null, audio = null, analyser = null, buf = null, busy = false;
+
+// ================= Face: smile + teeth =================
+let face = null, lastFace = 0;
+const F = { found: false, smile: 0, teeth: 0, mx: 0.5, my: 0.6, mw: 0.1 };
+const LIP_UP = [78, 191, 80, 81, 82, 13, 312, 311, 310, 415, 308], LIP_LO = [324, 318, 402, 317, 14, 87, 178, 88, 95];
+const probe = document.createElement('canvas'); probe.width = 96; probe.height = 64;
+const pg = probe.getContext('2d', { willReadFrequently: true });
+
+async function loadFace() {
+  try {
+    const { FaceLandmarker, FilesetResolver } = await import(CFG.FACE_LIB);
+    const files = await FilesetResolver.forVisionTasks(CFG.FACE_WASM);
+    const opts = d => ({ baseOptions: { modelAssetPath: CFG.FACE_MODEL, delegate: d }, runningMode: 'VIDEO', numFaces: 1, outputFaceBlendshapes: true });
+    face = await FaceLandmarker.createFromOptions(files, opts('GPU')).catch(() => FaceLandmarker.createFromOptions(files, opts('CPU')));
+  } catch (e) { console.warn('face model unavailable, sound only', e); face = null; }
+}
+
+function inPoly(x, y, p) {
+  let ins = false;
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++)
+    if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) ins = !ins;
+  return ins;
+}
+
+function readFace(now) {
+  if (!face || !video.videoWidth || video.paused || now - lastFace < 90 || (DEV && dev.teeth !== 'auto')) return;
+  lastFace = now;
+  let r; try { r = face.detectForVideo(video, now); } catch { return; }
+  const lm = r.faceLandmarks?.[0];
+  if (!lm) { F.found = false; F.teeth *= 0.6; F.smile *= 0.6; return; }
+  F.found = true;
+  const bs = Object.fromEntries(r.faceBlendshapes[0].categories.map(k => [k.categoryName, k.score]));
+  F.smile += ((bs.mouthSmileLeft + bs.mouthSmileRight) / 2 - F.smile) * 0.5;
+  // teeth: share of bright, low-colour pixels inside the inner lips
+  const poly = [...LIP_UP, ...LIP_LO].map(i => [lm[i].x, lm[i].y]);
+  const xs = poly.map(p => p[0]), ys = poly.map(p => p[1]);
+  const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  F.mx = (x0 + x1) / 2; F.my = (y0 + y1) / 2; F.mw = x1 - x0;
+  let frac = 0;
+  if ((y1 - y0) > 0.012) {
+    const vw = video.videoWidth, vh = video.videoHeight;
+    pg.drawImage(video, x0 * vw, y0 * vh, (x1 - x0) * vw, (y1 - y0) * vh, 0, 0, 96, 64);
+    const d = pg.getImageData(0, 0, 96, 64).data, pp = poly.map(([x, y]) => [(x - x0) / (x1 - x0) * 96, (y - y0) / (y1 - y0) * 64]);
+    let inside = 0, white = 0, maxY = 0;
+    for (let i = 0; i < d.length; i += 4) maxY = Math.max(maxY, d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11);
+    for (let y = 0; y < 64; y += 2) for (let x = 0; x < 96; x += 2) {
+      if (!inPoly(x, y, pp)) continue; inside++;
+      const i = (y * 96 + x) * 4, R = d[i], G = d[i + 1], B = d[i + 2], Y = R * .3 + G * .59 + B * .11, mx = Math.max(R, G, B);
+      if (Y > 70 && Y > maxY * 0.62 && (mx - Math.min(R, G, B)) / (mx || 1) < 0.38) white++;
+    }
+    frac = inside > 20 ? white / inside : 0;
+  }
+  F.teeth += ((frac > CFG.TEETH_MIN ? 1 : 0) - F.teeth) * 0.4;
+}
+const teethShowing = () => DEV && dev.teeth !== 'auto' ? dev.teeth === 'yes' : F.found && F.teeth > 0.5;
+const hasFace = () => face || (DEV && dev.teeth !== 'auto');
+
+// ================= Sound =================
+function readDb() {
+  if (!analyser) return;
+  analyser.getFloatTimeDomainData(buf);
+  let sum = 0; for (const s of buf) sum += s * s;
+  db = 20 * Math.log10(Math.sqrt(sum / buf.length) + 1e-9);
+}
+function readLevel() {
+  readDb();
+  let target = Math.min(1, Math.max(0, (db - minDb) / (maxDb - minDb)));
+  if (DEV && dev.manual) target = dev.level;
+  if (hasFace() && CFG.NEED_TEETH && !teethShowing()) target = Math.min(target, CFG.NO_TEETH_CAP);
+  level += (target - level) * (target > level ? CFG.ATTACK : CFG.RELEASE);
+}
+function calibrate() {
+  if (!CFG.AUTO_CALIBRATE || noise.length < 10) return;
+  const s = [...noise].sort((a, b) => a - b), room = s[Math.floor(s.length / 2)];
+  minDb = Math.min(room + CFG.NOISE_MARGIN_DB, -20); maxDb = Math.min(minDb + CFG.RANGE_DB, -4);
+}
+
+// ================= Drawing =================
+const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); };
+const easeBack = k => 1 + 2.7 * Math.pow(k - 1, 3) + 1.7 * Math.pow(k - 1, 2);
+function text(t, x, y, size, color, weight = 900, align = 'center') {
+  ctx.font = `${weight} ${size}px ${FONT}`; ctx.fillStyle = color; ctx.textAlign = align; ctx.direction = 'rtl'; ctx.fillText(t, x, y);
+}
+
+// full-screen selfie, mirrored, cover-fit
+function vbox() { const s = Math.max(W / video.videoWidth, H / video.videoHeight); return { dw: video.videoWidth * s, dh: video.videoHeight * s }; }
+function toCanvas(nx, ny) { const b = vbox(); return [W - ((W - b.dw) / 2 + nx * b.dw), (H - b.dh) / 2 + ny * b.dh]; }
+// the win frame is copied here: a paused camera <video> draws black in desktop Chrome
+const still = document.createElement('canvas');
+function freeze() { still.width = video.videoWidth; still.height = video.videoHeight; still.getContext('2d').drawImage(video, 0, 0); }
+function drawCamera() {
+  if (video.videoWidth) {
+    const b = vbox(), src = state === 'won' && still.width ? still : video;
+    ctx.save(); ctx.translate(W, 0); ctx.scale(-1, 1); ctx.drawImage(src, (W - b.dw) / 2, (H - b.dh) / 2, b.dw, b.dh); ctx.restore();
+  } else {
+    const g = ctx.createRadialGradient(W * .7, H * .2, 50, W / 2, H / 2, H); g.addColorStop(0, '#2b60ff'); g.addColorStop(1, DEEP);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+}
+
+// brand only around the edges: top and bottom scrims, logo, product
+function drawChrome(won) {
+  let g = ctx.createLinearGradient(0, 0, 0, 330); g.addColorStop(0, 'rgba(8,26,130,.85)'); g.addColorStop(1, 'rgba(8,26,130,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, 330);
+  g = ctx.createLinearGradient(0, H - 640, 0, H); g.addColorStop(0, 'rgba(8,26,130,0)'); g.addColorStop(.55, 'rgba(8,26,130,.75)'); g.addColorStop(1, 'rgba(8,26,130,.95)');
+  ctx.fillStyle = g; ctx.fillRect(0, H - 640, W, 640);
+  const lh = 52; ctx.drawImage(logoW, 54, 92, lh * logoW.naturalWidth / logoW.naturalHeight, lh);
+  ctx.font = `900 40px ${FONT}`; const tw = ctx.measureText('چالش خنده').width + 56;
+  ctx.fillStyle = RED; rr(W - 54 - tw, 84, tw, 70, 35); ctx.fill(); text('چالش خنده', W - 54 - tw / 2, 133, 40, '#fff');
+  const h = 470, w = h * tubeImg.naturalWidth / tubeImg.naturalHeight;   // the real tube, peeking in
+  ctx.save(); ctx.translate(120, H - 150); ctx.rotate(-0.32 + (won ? Math.sin(performance.now() / 120) * .04 : 0));
+  ctx.shadowColor = 'rgba(0,0,40,.5)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 26;
+  ctx.drawImage(tubeImg, -w / 2, -h / 2, w, h); ctx.restore();
+}
+
+// liquid laugh meter on the right edge
+const M = { x: 952, y: 430, w: 84, h: 960 }, bubbles = [];
+function fit() {                                                           // fill the whole phone screen
+  const r = Math.min(2.4, Math.max(16 / 9, innerHeight / innerWidth));
+  H = Math.round(W * r); if (c.height !== H) c.height = H; M.h = H - 960;
+  const cw = Math.min(innerWidth, innerHeight / r); c.style.width = cw + 'px'; c.style.height = cw * r + 'px';
+}
+function drawMeter(v, now) {
+  const hot = v > .62 && state === 'live', amp = hot ? (v - .62) * 22 : 0;
+  ctx.save(); ctx.translate((Math.random() - .5) * amp, (Math.random() - .5) * amp);
+  const inRed = v >= CFG.RED_ZONE;
+  if (inRed) { ctx.shadowColor = RED; ctx.shadowBlur = 50 + 25 * Math.sin(now / 90); }
+  ctx.fillStyle = 'rgba(5,15,80,.55)'; rr(M.x - 12, M.y - 12, M.w + 24, M.h + 24, 54); ctx.fill();
+  ctx.shadowBlur = 0; ctx.lineWidth = 5; ctx.strokeStyle = inRed ? RED : 'rgba(255,255,255,.85)'; ctx.stroke();
+  ctx.save(); rr(M.x, M.y, M.w, M.h, 42); ctx.clip();
+  const top = M.y + M.h * (1 - v), g = ctx.createLinearGradient(0, M.y + M.h, 0, M.y);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(.5, SKY); g.addColorStop(CFG.RED_ZONE - .06, '#7b8cff'); g.addColorStop(CFG.RED_ZONE, RED); g.addColorStop(1, RED);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(M.x, M.y + M.h);
+  for (let x = M.x; x <= M.x + M.w; x += 4) ctx.lineTo(x, top + Math.sin(x * .09 + now * .012) * (v > .02 ? 7 : 0));
+  ctx.lineTo(M.x + M.w, M.y + M.h); ctx.fill();
+  if (v > .08 && Math.random() < .35) bubbles.push({ x: M.x + 12 + Math.random() * (M.w - 24), y: M.y + M.h, r: 3 + Math.random() * 7, s: 2 + Math.random() * 4 });
+  ctx.fillStyle = 'rgba(255,255,255,.6)';
+  for (let i = bubbles.length - 1; i >= 0; i--) {
+    const b = bubbles[i]; b.y -= b.s; if (b.y < top) { bubbles.splice(i, 1); continue; }
+    ctx.beginPath(); ctx.arc(b.x + Math.sin(b.y * .05) * 3, b.y, b.r, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+  const ry = M.y + M.h * (1 - CFG.RED_ZONE);                                    // red-zone mark
+  ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 4; ctx.setLineDash([10, 8]);
+  ctx.beginPath(); ctx.moveTo(M.x - 8, ry); ctx.lineTo(M.x + M.w + 8, ry); ctx.stroke(); ctx.setLineDash([]);
+  const by = Math.max(M.y + 30, Math.min(M.y + M.h - 30, top)), pop = 1 + (inRed ? .08 * Math.sin(now / 70) : 0);  // value tag riding the fill
+  ctx.save(); ctx.translate(M.x - 92, by); ctx.scale(pop, pop);
+  ctx.fillStyle = inRed ? RED : '#fff'; rr(-78, -40, 156, 80, 40); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(74, -16); ctx.lineTo(96, 0); ctx.lineTo(74, 16); ctx.fill();
+  text(fa(v * 100) + '٪', 0, 17, 50, inRed ? '#fff' : BLUE);
+  ctx.restore(); ctx.restore();
+}
+
+// cheeky line, changes every ROAST_MS or when the band changes
+const roast = { t: '', at: 0, band: '' };
+function bandOf(v) {
+  if (hasFace() && v >= CFG.NO_TEETH_CAP - .05 && !teethShowing()) return 'teeth';
+  return v < .3 ? 'low' : v < .62 ? 'mid' : 'high';
+}
+function drawRoast(now, won) {
+  let t, k;
+  if (won) { t = 'رکورد زدی!'; k = Math.min(1, (now - wonAt) / 300); }
+  else if (state === 'count') { t = 'آماده شو!'; k = 1; }
+  else {
+    const band = bandOf(level);
+    if (band !== roast.band || now - roast.at > CFG.ROAST_MS) {
+      const list = ROAST[band]; let n; do n = list[(Math.random() * list.length) | 0]; while (n === roast.t && list.length > 1);
+      Object.assign(roast, { t: n, at: now, band });
+    }
+    t = roast.t; k = Math.min(1, (now - roast.at) / 320);
+  }
+  const s = .55 + .45 * easeBack(k), y = won ? 340 : H - 280;
+  ctx.save(); ctx.translate(560, y); ctx.rotate(-.05); ctx.scale(s, s);
+  ctx.font = `900 92px ${FONT}`; const w = ctx.measureText(t).width + 90;
+  ctx.shadowColor = 'rgba(0,0,40,.45)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 16;
+  ctx.fillStyle = won ? RED : '#fff'; rr(-w / 2, -82, w, 128, 30); ctx.fill(); ctx.shadowColor = 'transparent';
+  text(t, 0, 12, 92, won ? '#fff' : BLUE);
+  ctx.restore();
+}
+
+// teeth status chip under the top bar
+function drawStatus() {
+  if (!hasFace() || state === 'idle' || state === 'won') return;
+  const ok = teethShowing(), txt = !F.found ? 'صورتت رو بیار توی کادر' : ok ? 'دندونات معلومه' : 'دندونات رو نشون بده';
+  ctx.font = `800 38px ${FONT}`; const w = ctx.measureText(txt).width + 100, cx = W / 2;
+  ctx.fillStyle = ok ? 'rgba(76,200,255,.95)' : 'rgba(255,255,255,.92)'; rr(cx - w / 2, 196, w, 66, 33); ctx.fill();
+  text(txt, cx - 20, 241, 38, ok ? '#04205e' : '#3b4252', 800);
+  ctx.beginPath(); ctx.arc(cx + w / 2 - 38, 229, 11, 0, 7); ctx.fillStyle = ok ? BLUE : RED; ctx.fill();
+}
+
+function drawCount(now) {
+  const left = 3 - Math.floor((now - countAt) / 800);
+  if (left <= 0) { calibrate(); state = 'live'; roast.at = 0; return; }
+  const k = ((now - countAt) % 800) / 800;
+  ctx.save(); ctx.translate(W / 2, H * .46);
+  ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 18; ctx.beginPath(); ctx.arc(0, 0, 250, 0, 7); ctx.stroke();
+  ctx.strokeStyle = '#fff'; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(0, 0, 250, -Math.PI / 2, -Math.PI / 2 + k * Math.PI * 2); ctx.stroke();
+  ctx.globalAlpha = 1 - k * k; const s = 1.2 - k * .3; ctx.scale(s, s);
+  ctx.shadowColor = 'rgba(0,0,60,.5)'; ctx.shadowBlur = 40; text(fa(left), 0, 130, 380, '#fff');
+  ctx.restore();
+}
+
+function sparkle(x, y, r, a) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.fillStyle = '#fff'; ctx.shadowColor = SKY; ctx.shadowBlur = 30;
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) { const ang = i * Math.PI / 4, q = i % 2 ? r * 0.22 : r; ctx.lineTo(Math.cos(ang) * q, Math.sin(ang) * q); }
+  ctx.fill(); ctx.restore();
+}
+function drawWin(now) {
+  const t = (now - wonAt) / 16.7;
+  for (const p of confetti) {
+    ctx.save(); ctx.translate(p.x + p.vx * t, p.y + p.vy * t + 0.45 * t * t); ctx.rotate(p.a + p.va * t);
+    ctx.fillStyle = p.c; ctx.fillRect(-p.s, -p.s / 2, p.s * 2, p.s); ctx.restore();
+  }
+  if (F.found && video.videoWidth) {                                                // whitening sparkle on the smile
+    const [mx, my] = toCanvas(F.mx, F.my), mw = F.mw * vbox().dw, k = Math.min(1, (now - wonAt) / 300);
+    sparkle(mx - mw * .45, my - mw * .12, 50 * k, .3); sparkle(mx + mw * .38, my - mw * .2, 36 * k, -.2); sparkle(mx + mw * .05, my + mw * .05, 26 * k, .6);
+  }
+  drawOffer(now - wonAt - 150);
+  const flash = 1 - (now - wonAt) / 350;
+  if (flash > 0) { ctx.fillStyle = `rgba(255,255,255,${flash})`; ctx.fillRect(0, 0, W, H); }
+}
+
+// a die-cut sticker: white outline, tilted, popping in; parts = [text, colour] drawn right to left
+function sticker(parts, x, y, rot, size, bg, k) {
+  if (k <= 0) return;
+  const s = .5 + .5 * easeBack(Math.min(1, k));
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  ctx.font = `900 ${size}px ${FONT}`; ctx.direction = 'rtl'; ctx.textAlign = 'right';
+  const ws = parts.map(([t]) => ctx.measureText(t).width), tw = ws.reduce((a, b) => a + b, 0);
+  const pw = tw + size * 1.1, ph = size * 1.6;
+  ctx.shadowColor = 'rgba(0,0,40,.45)'; ctx.shadowBlur = 36; ctx.shadowOffsetY = 14;
+  ctx.fillStyle = '#fff'; rr(-pw / 2 - 9, -ph / 2 - 9, pw + 18, ph + 18, ph / 2.6 + 9); ctx.fill();
+  ctx.shadowColor = 'transparent'; ctx.fillStyle = bg; rr(-pw / 2, -ph / 2, pw, ph, ph / 2.6); ctx.fill();
+  let cx = tw / 2;
+  parts.forEach(([t, col], i) => { ctx.fillStyle = col; ctx.fillText(t, cx, size * .36); cx -= ws[i]; });
+  ctx.restore();
+}
+
+// the offer as three stacked stickers at the bottom (ms = time since it started appearing)
+function drawOffer(ms) {
+  const k = i => (ms - i * 140) / 380, y = H - 470;
+  sticker([[CFG.OFFER_TOP, DEEP]], 640, y, -.07, 50, SKY, k(0));
+  const [a, hi, b] = CFG.OFFER_MAIN;
+  sticker([[a, '#fff'], [hi, '#ffe14c'], [b, '#fff']], 590, y + 128, .04, 74, RED, k(1));
+  sticker([['@ ', RED], [CFG.MENTION, BLUE]], 660, y + 262, -.035, 42, '#ffe14c', k(2));
+}
+
+// Instagram content, always 1080x1920: the person, brand frame, «رکورد زدی!» up top and the offer; nothing on the face
+function exportShot() {
+  c.height = H = 1920; M.h = H - 960;
+  drawCamera(); drawChrome(false); drawRoast(wonAt + 1000, true); drawOffer(5000);
+  c.toBlob(showResult, 'image/jpeg', 0.92);
+  fit();
+}
+
+// ================= Loop =================
+function loop(now) {
+  if (state === 'count') { readDb(); noise.push(db); readFace(now); }
+  if (state === 'live') {
+    readFace(now); readLevel();
+    if (level >= CFG.RED_ZONE) { redSince ||= now; if (now - redSince >= CFG.HOLD_MS) win(); }
+    else redSince = 0;
+  }
+  const won = state === 'won';
+  shown += ((won ? 1 : level) - shown) * .22;                                         // spring the visible fill
+  drawCamera();
+  drawChrome(won);
+  drawMeter(shown, now);
+  drawStatus();
+  if (state !== 'idle') drawRoast(now, won);
+  if (state === 'count') drawCount(now);
+  if (won) drawWin(now);
+  if (DEBUG) {
+    ctx.fillStyle = '#fff'; ctx.font = '30px monospace'; ctx.direction = 'ltr'; ctx.textAlign = 'left';
+    ctx.fillText(`${db.toFixed(1)}dB  room ${minDb.toFixed(0)}..${maxDb.toFixed(0)}  ${(level * 100) | 0}%`, 48, 300);
+    ctx.fillText(`face ${face ? (F.found ? 'yes' : 'no') : 'off'}  smile ${F.smile.toFixed(2)}  teeth ${F.teeth.toFixed(2)}`, 48, 336);
+  }
+  requestAnimationFrame(loop);
+}
+
+// ================= Flow =================
+function chime() {
+  if (!audio) return;
+  [880, 1320, 1760].forEach((f, i) => {
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.09;
+    o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.25, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.55);
+  });
+}
+
+function win() {
+  state = 'won'; wonAt = performance.now();
+  still.width = 0; if (video.videoWidth) freeze();
+  lastFace = 0; readFace(wonAt);                                     // freshest mouth position for the sparkle
+  const cols = ['#fff', SKY, RED, '#ffe14c'];
+  confetti = Array.from({ length: 190 }, () => ({
+    x: 540, y: 1000, vx: (Math.random() - .5) * 54, vy: -16 - Math.random() * 40,
+    s: 9 + Math.random() * 12, a: Math.random() * 6, va: (Math.random() - .5) * .4, c: cols[(Math.random() * cols.length) | 0] }));
+  try { navigator.vibrate?.([120, 60, 200]); } catch {}
+  chime();
+  setTimeout(() => requestAnimationFrame(exportShot), 1000);
+}
+
+function stopMedia() { stream?.getTracks().forEach(t => t.stop()); audio?.close(); stream = audio = null; analyser = null; }
+
+function showResult(blob) {
+  stopMedia(); busy = false;
+  const url = URL.createObjectURL(blob);
+  $('shot').src = url; $('save').href = url;
+  const file = new File([blob], 'misswake-laugh.jpg', { type: 'image/jpeg' });
+  $('share').hidden = !navigator.canShare?.({ files: [file] });
+  $('share').onclick = () => navigator.share({ files: [file] }).catch(() => {});
+  if (window.Android) {                                                // installed Android app: native gallery + share sheet
+    const b64 = new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(blob); });
+    $('save').onclick = e => { e.preventDefault(); b64.then(d => Android.save(d)); };
+    $('share').hidden = false;
+    $('share').onclick = () => b64.then(d => Android.share(d));
+  }
+  $('again').disabled = false;
+  $('result').hidden = false;
+  if (window.gsap) {
+    gsap.fromTo('#result', { opacity: 0 }, { opacity: 1, duration: .4 });
+    gsap.fromTo('#result h2', { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: .7, ease: 'expo.out', delay: .1 });
+    gsap.fromTo('.card', { y: 80, rotate: 6, opacity: 0 }, { y: 0, rotate: -3, opacity: 1, duration: 1, ease: 'elastic.out(1,.7)', delay: .15 });
+    gsap.fromTo('#result .row', { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: .6, stagger: .08, ease: 'power3.out', delay: .35 });
+  }
+}
+
+function hide(id) {
+  const el = $(id);
+  if (el.hidden) return;
+  if (!window.gsap) { el.hidden = true; return; }
+  gsap.to(el, { opacity: 0, scale: 1.04, duration: .45, ease: 'power2.in', onComplete: () => { el.hidden = true; gsap.set(el, { clearProps: 'all' }); } });
+}
+
+function setGo(mode) {                                                  // idle | loading | done
+  const b = $('go'); b.disabled = mode !== 'idle';
+  b.classList.toggle('loading', mode === 'loading'); b.classList.toggle('done', mode === 'done');
+  b.querySelector('.lbl').textContent = mode === 'idle' ? 'شروع چالش' : 'آماده شو!';
+}
+
+async function start() {
+  if (busy) return;                                                    // one tap = one challenge
+  busy = true; $('again').disabled = true; setGo('loading');
+  const err = $('err'); err.hidden = true;
+  const fail = msg => { err.textContent = msg; err.hidden = false; busy = false; setGo('idle'); $('again').disabled = false; };
+  if (!window.isSecureContext || !navigator.mediaDevices) return fail('این صفحه باید با لینک https باز بشه.');
+  if (!await openMedia()) return fail('به دوربین یا میکروفون دسترسی نداریم. از تنظیمات اجازه بده و دوباره بزن.');
+  setGo('done'); await new Promise(r => setTimeout(r, 260));
+  begin('count');
+  setTimeout(() => setGo('idle'), 600);
+}
+
+async function openMedia() {
+  if (stream) { video.play(); return true; }
+  audio = new AudioContext();                                          // inside the tap, for iOS
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 1920 }, height: { ideal: 1920 } },  // highest native mode; cover-fit fills the screen
+      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },  // AGC would flatten the meter
+    });
+  } catch (e) {
+    if (!DEV) { audio.close(); audio = null; return false; }
+    stream = fakeCamera();                                             // dev on a laptop without camera
+  }
+  await audio.resume();
+  analyser = null;
+  if (stream.getAudioTracks().length) {
+    analyser = audio.createAnalyser(); analyser.fftSize = 2048; buf = new Float32Array(analyser.fftSize);
+    audio.createMediaStreamSource(stream).connect(analyser);         // not to the speakers: no feedback
+  }
+  video.srcObject = stream; await video.play();
+  await new Promise(r => video.requestVideoFrameCallback ? video.requestVideoFrameCallback(r) : setTimeout(r, 300));  // first real frame
+  return true;
+}
+
+function begin(s) {
+  level = shown = 0; redSince = 0; confetti = []; noise = []; F.teeth = 0; F.found = DEV && dev.teeth !== 'auto' ? dev.teeth !== 'none' : false;
+  minDb = CFG.MIN_DB; maxDb = CFG.MAX_DB; countAt = performance.now(); state = s; roast.at = 0;
+  if (video.paused && video.srcObject) video.play();
+  hide('intro'); hide('result');
+}
+
+function fakeCamera() {
+  const cv = document.createElement('canvas'); cv.width = 720; cv.height = 1280; const g = cv.getContext('2d');
+  setInterval(() => {
+    const t = performance.now() / 1000, open = 20 + 30 * Math.abs(Math.sin(t * 3));
+    g.fillStyle = '#d7a382'; g.fillRect(0, 0, 720, 1280);
+    g.fillStyle = '#3a2a20'; g.beginPath(); g.arc(360, 520, 240, 0, 7); g.fill();
+    g.fillStyle = '#eab896'; g.beginPath(); g.ellipse(360, 610, 200, 260, 0, 0, 7); g.fill();
+    g.fillStyle = '#2a1a14'; g.beginPath(); g.arc(290, 560, 16, 0, 7); g.arc(430, 560, 16, 0, 7); g.fill();
+    g.fillStyle = '#7a1f2a'; g.beginPath(); g.ellipse(360, 720, 90, open, 0, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.fillRect(285, 712 - open * .6, 150, 18);
+  }, 66);
+  return cv.captureStream(15);
+}
+
+// ================= Intro =================
+// iPhone in Safari (not yet on the home screen): show how to add it
+function iosHint() {
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (!ios || navigator.standalone || window.Android || localStorage.getItem('iosHint') === 'off') return;
+  const el = $('ios'); el.hidden = false;
+  el.querySelector('button').onclick = () => { el.hidden = true; localStorage.setItem('iosHint', 'off'); };
+}
+
+function buildMarquee() {
+  const lines = ['برای خنده‌های زیبا', 'بلند بخند', 'لبخندت رو نشون بده', 'خنده‌ات می‌درخشه', 'قرمزش کن'];
+  const unit = lines.map(t => `<span>${t}</span><span><i>●</i></span>`).join('');
+  document.querySelector('.marquee .track').innerHTML = unit.repeat(6);
+}
+
+async function boot() {
+  buildMarquee(); iosHint();
+  const hero = CFG.HERO ? img(CFG.HERO) : null;
+  const heroReady = hero ? hero.decode().then(() => { $('hero').style.backgroundImage = `url(${CFG.HERO})`; $('intro').classList.add('has-hero'); }).catch(() => {}) : null;
+  const ready = Promise.all([document.fonts.load(`900 100px ${FONT}`), document.fonts.load(`700 40px ${FONT}`),
+    tubeImg.decode(), logoW.decode(), heroReady]).catch(() => {});
+  const num = document.querySelector('#loader .num'), fill = document.querySelector('#loader .fill');
+  if (window.gsap) {
+    const p = { v: 0 };
+    await Promise.all([ready, gsap.to(p, { v: 100, duration: 1.1, ease: 'power2.inOut', onUpdate: () => {
+      num.textContent = fa(p.v) + '٪'; fill.style.transform = `scaleX(${p.v / 100})`; } })]);
+  } else await ready;
+
+  requestAnimationFrame(loop);
+
+  if (window.gsap) {
+    const tl = gsap.timeline();
+    tl.to('#loader', { clipPath: 'inset(0 0 100% 0)', duration: .8, ease: 'expo.inOut' })
+      .from('#hero', { scale: 1.15, duration: 1.6, ease: 'expo.out' }, '-=.4')
+      .from('.giant', { yPercent: 40, opacity: 0, duration: 1, ease: 'expo.out' }, '<')
+      .from('.tubewrap', { y: -window.innerHeight, rotate: 25, duration: 1.1, ease: 'bounce.out' }, '<')
+      .from('.title', { yPercent: 60, opacity: 0, duration: .8, ease: 'expo.out' }, '-=1.1')
+      .from('#intro .bar, .sub, .marquee, .note, .start', { y: 30, opacity: 0, duration: .7, stagger: .07, ease: 'power3.out' }, '-=.7')
+      .add(() => $('loader')?.remove());
+    gsap.to('.tubewrap img', { rotate: -8, y: -12, duration: 2.6, yoyo: true, repeat: -1, ease: 'sine.inOut' });
+  } else $('loader').remove();
+
+  if (CFG.NEED_TEETH || DEBUG) loadFace();                             // warm up while the visitor reads
+}
+
+$('go').onclick = start;
+$('again').onclick = start;
+if (DEBUG) {
+  addEventListener('keydown', e => { if (e.key === 'w') win(); });
+  window.app = { win, F, setFace(v) { face = v; }, set level(v) { level = v; }, set state(v) { state = v; }, get state() { return state; }, set countAt(v) { countAt = v; }, set wonAt(v) { wonAt = v; } };
+}
+if (DEV) devPanel();
+fit(); addEventListener('resize', fit);
+addEventListener('load', boot);
+if ('serviceWorker' in navigator && !window.Android && !DEV) navigator.serviceWorker.register('sw.js');
+
+// ================= Dev panel (?dev) =================
+function devPanel() {
+  const p = document.createElement('div');
+  p.innerHTML = `<style>
+    #dev{position:fixed;top:12px;left:12px;z-index:100;width:260px;background:rgba(10,14,40,.92);color:#fff;border-radius:16px;padding:14px;font:500 13px Vazirmatn,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.5);direction:rtl}
+    #dev h4{margin:0 0 8px;font-size:14px;font-weight:900}#dev .g{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+    #dev button{font:700 12.5px Vazirmatn,sans-serif;border:0;border-radius:9px;padding:8px 6px;background:#2b3a8f;color:#fff;cursor:pointer}#dev button:hover{background:#3d50c2}
+    #dev button.red{background:#ff2d3a}#dev label{display:flex;align-items:center;gap:6px;margin:4px 0;cursor:pointer}
+    #dev input[type=range]{width:100%}#dev .ro{font:12px monospace;direction:ltr;text-align:left;background:#000a;border-radius:8px;padding:8px;line-height:1.6;white-space:pre}
+    #dev .min{position:absolute;top:10px;left:12px;background:none;padding:0;font-size:16px}</style>
+    <div id="dev"><button class="min" data-a="min">–</button><div class="body">
+    <h4>مرحله‌ها</h4><div class="g">
+      <button data-a="intro">صفحهٔ شروع</button><button data-a="start">زدن «شروع»</button>
+      <button data-a="count">شمارش ۳-۲-۱</button><button data-a="live">خود چالش</button>
+      <button class="red" data-a="win">برد (قرمز)</button><button data-a="result">صفحهٔ نتیجه</button></div>
+    <h4>سطح خنده: <span id="dv-l">۰٪</span></h4>
+    <input type="range" id="dv-r" min="0" max="100" value="0">
+    <label><input type="checkbox" id="dv-m" checked> دستی (بی‌نیاز از صدا)</label>
+    <label><input type="checkbox" id="dv-hold"> برد خودکار وقتی قرمز شد</label>
+    <h4 style="margin-top:10px">دندون</h4>
+    <label><input type="radio" name="dv-t" value="yes" checked> دندون معلومه</label>
+    <label><input type="radio" name="dv-t" value="no"> دندون معلوم نیست</label>
+    <label><input type="radio" name="dv-t" value="none"> صورت توی کادر نیست</label>
+    <label><input type="radio" name="dv-t" value="auto"> واقعی (مدل چهره)</label>
+    <div class="ro" id="dv-ro"></div></div></div>`;
+  document.body.append(p);
+  const r = $('dv-r'), setL = v => { dev.level = v / 100; r.value = v; $('dv-l').textContent = fa(v) + '٪'; };
+  r.oninput = () => setL(+r.value);
+  $('dv-m').onchange = e => dev.manual = e.target.checked;
+  document.querySelectorAll('[name=dv-t]').forEach(x => x.onchange = () => { dev.teeth = x.value; if (x.value !== 'auto') F.found = x.value !== 'none'; });
+  addEventListener('keydown', e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); setL(Math.max(0, Math.min(100, +r.value + (e.key === 'ArrowUp' ? 5 : -5)))); } });
+  const act = {
+    min: () => { const b = p.querySelector('.body'); b.hidden = !b.hidden; },
+    intro: () => { state = 'idle'; busy = false; setGo('idle'); $('result').hidden = true; const i = $('intro'); i.hidden = false; window.gsap && gsap.set(i, { clearProps: 'all' }); },
+    start: () => { $('intro').hidden = false; state = 'idle'; busy = false; start(); },
+    count: async () => { await openMedia(); begin('count'); },
+    live: async () => { await openMedia(); begin('live'); },
+    win: async () => { await openMedia(); if (state !== 'live' && state !== 'count') begin('live'); win(); },
+    result: async () => { await openMedia(); begin('live'); win(); },
+  };
+  p.querySelectorAll('[data-a]').forEach(b => b.onclick = () => act[b.dataset.a]());
+  // hold-to-win is off by default in dev so you can look at the red state; tick the box to allow it
+  const realWin = win; let winForced = false;
+  win = () => { if (state === 'live' && level >= CFG.RED_ZONE && !$('dv-hold').checked && dev.manual && !winForced) return; winForced = false; realWin(); };
+  p.querySelectorAll('[data-a=win],[data-a=result]').forEach(b => b.addEventListener('click', () => winForced = true, true));
+  setInterval(() => $('dv-ro').textContent =
+    `state  ${state}\nlevel  ${(level * 100) | 0}%  shown ${(shown * 100) | 0}%\nmic    ${analyser ? db.toFixed(1) + ' dB' : 'none'}  room ${minDb.toFixed(0)}..${maxDb.toFixed(0)}\nface   ${face ? 'model on' : 'model off'}  teeth ${teethShowing() ? 'yes' : 'no'}\ncamera ${stream ? (stream.getAudioTracks().length ? 'real' : 'fake') : 'off'}`, 200);
+}
+</script>
+</body>
+</html>
