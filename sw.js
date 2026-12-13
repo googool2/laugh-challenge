@@ -1,6 +1,6 @@
 // Offline: everything is cached on first visit, then served from the phone.
-const V = 'laugh-v4';
-const FILES = ['./', 'index.html', ...['mw-sensitive','mw-antiplaque','mw-total','mw-herbal','mw-deepclean','mw-kids','sp-mint','sp-eucalyptus','tp-herbal','tp-total8','tp-daily','tp-sensitive','tp-composite','tp-bleaching','tp-kids'].map(f => 'slides/' + f + '.webp'), 'manifest.webmanifest', 'lineup.webp', 'tube.png', 'logo-white.png', 'logo-black.png',
+const V = 'laugh-v5';
+const FILES = ['./', 'index.html', ...['mw-sensitive','mw-antiplaque','mw-total','mw-herbal','mw-deepclean','mw-kids','sp-mint','sp-eucalyptus','tp-herbal','tp-total8','tp-daily','tp-sensitive','tp-composite','tp-bleaching','tp-kids'].map(f => 'slides/' + f + '.webp'), 'manifest.webmanifest', 'lineup.webp', 'mouths/m1.webp', 'mouths/m3.webp', 'mouths/m4.webp', 'mouths/m5.webp', 'tube.png', 'logo-white.png', 'logo-black.png',
   'icon-180.png', 'icon-192.png', 'icon-512.png', 'fonts/Vazirmatn.woff2',
   'vendor/gsap.min.js', 'vendor/vision_bundle.mjs', 'vendor/face_landmarker.task',
   'vendor/wasm/vision_wasm_internal.js', 'vendor/wasm/vision_wasm_internal.wasm'];
