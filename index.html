@@ -48,6 +48,14 @@
   .tubewrap{position:absolute;left:50%;top:13%;height:47%;aspect-ratio:271/819;transform:translateX(-50%);z-index:2;pointer-events:none}
   .tubewrap img{height:100%;width:100%;display:block;transform:rotate(-12deg);filter:drop-shadow(0 40px 50px rgba(0,0,50,.5))}
   .has-hero .giant,.has-hero .tubewrap{display:none}
+  /* product showcase: one product at a time, over a soft spotlight that hides the hero's tube */
+  .show{position:absolute;left:0;right:0;top:5%;bottom:calc(31% + 94px + clamp(40px,12vw,64px));z-index:2;pointer-events:none;display:none}
+  .has-show .show{display:block}
+  .show .glow{position:absolute;left:16%;right:16%;top:-16%;bottom:-4%;border-radius:50%;
+    background:radial-gradient(closest-side,#ffffff 0%,#d9e6ff 34%,#6f94ff 62%,#2a55f5 82%,rgba(19,66,245,0) 100%)}
+  .show .item{position:absolute;inset:0 0 54px;display:flex;align-items:center;justify-content:center;opacity:0}
+  .show .item img{max-height:92%;max-width:68%;object-fit:contain;filter:drop-shadow(0 26px 30px rgba(0,0,70,.45))}
+  .show .name{position:absolute;left:0;right:0;margin:auto;width:max-content;bottom:4px;white-space:nowrap;background:#fff;color:var(--blue);font-weight:900;font-size:clamp(14px,4.2vw,19px);padding:7px 18px;border-radius:999px;box-shadow:0 12px 30px rgba(0,0,60,.35);opacity:0}
   .title{position:absolute;left:22px;right:22px;bottom:calc(31% + 84px);margin:0;text-align:center;font-weight:900;font-size:clamp(40px,12vw,64px);line-height:1;z-index:3;text-shadow:0 8px 30px rgba(0,0,60,.4)}
   .title .r{color:var(--red);background:#fff;padding:0 .18em;border-radius:.18em;display:inline-block;transform:rotate(-3deg)}
   .sub{position:absolute;left:22px;right:22px;bottom:31%;margin:0;text-align:center;font-size:clamp(14px,4vw,18px);line-height:1.8;font-weight:500;z-index:3}
@@ -103,6 +111,7 @@
   <div class="bar"><img src="logo-white.png" alt="MISSWAKE"><span class="tag">چالش خنده</span></div>
   <h1 class="giant">بخن<span class="r">د</span></h1>
   <div class="tubewrap"><img src="tube.png" alt="تیوب خمیردندان میسویک"></div>
+  <div class="show" aria-live="polite"><div class="glow"></div><div class="item"><img alt=""></div><div class="name"></div></div>
   <h2 class="title">چالش <span class="r">خنده</span></h2>
   <p class="sub">بلند بخند و <b>دندونات رو نشون بده</b>؛<br>نوار که قرمز شد، عکست آماده‌ست.</p>
   <div class="marquee" aria-hidden="true"><div class="track"></div></div>
@@ -120,7 +129,8 @@
   <div class="card"><img id="shot" alt="عکس خندهٔ تو"></div>
   <div class="row">
     <button class="pill red" id="share"><svg class="i"><use href="#i-share"/></svg>استوری کن</button>
-    <a class="pill" id="save" download="misswake-laugh.jpg"><svg class="i"><use href="#i-down"/></svg>ذخیره</a>
+    <a class="pill" id="save" download="misswake-laugh.jpg"><svg class="i"><use href="#i-down"/></svg>ذخیره عکس</a>
+    <a class="pill" id="saveVid" hidden><svg class="i"><use href="#i-down"/></svg>ذخیره فیلم</a>
     <button class="pill ghost" id="again"><svg class="i"><use href="#i-again"/></svg>دوباره</button>
   </div>
 </section>
@@ -446,6 +456,7 @@ function loop(now) {
   if (state !== 'idle') drawRoast(now, won);
   if (state === 'count') drawCount(now);
   if (won) drawWin(now);
+  if (rec?.state === 'recording') recFrame();
   if (DEBUG) {
     ctx.fillStyle = '#fff'; ctx.font = '30px monospace'; ctx.direction = 'ltr'; ctx.textAlign = 'left';
     ctx.fillText(`${db.toFixed(1)}dB  room ${minDb.toFixed(0)}..${maxDb.toFixed(0)}  ${(level * 100) | 0}%`, 48, 300);
@@ -465,6 +476,31 @@ function chime() {
   });
 }
 
+// ================= Video =================
+// The whole challenge (countdown, laughing, the win) is recorded from the canvas plus the mic, for the gallery.
+let rec = null, recChunks = [], recDone = null, clip = null;
+const rc = document.createElement('canvas'), rctx = rc.getContext('2d'); let rTrack = null;   // 720-wide copy: phone encoders stop near 1920 px
+const REC_TYPES = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
+function startRec() {
+  rec = null; clip = null; recChunks = [];
+  if (!window.MediaRecorder || !c.captureStream) return;
+  const type = REC_TYPES.find(t => MediaRecorder.isTypeSupported(t)) || '';
+  rc.width = 720; rc.height = Math.round(720 * H / W / 2) * 2; recFrame();
+  rTrack = rc.captureStream(0).getVideoTracks()[0];                 // a frame is pushed each time the loop draws
+  const tracks = [rTrack, ...(stream?.getAudioTracks() || [])];
+  try { rec = new MediaRecorder(new MediaStream(tracks), { mimeType: type, videoBitsPerSecond: 4e6 }); } catch { rec = null; return; }
+  rec.ondataavailable = e => e.data.size && recChunks.push(e.data);
+  recDone = new Promise(r => rec.onstop = () => {
+    const mime = (rec.mimeType || type || 'video/webm').split(';')[0];
+    clip = recChunks.length ? new File([new Blob(recChunks, { type: mime })], 'misswake-laugh.' + (mime.includes('mp4') ? 'mp4' : 'webm'), { type: mime }) : null;
+    r(clip);
+  });
+  rec.start(1000);
+}
+function recFrame() { if (!rc.width) return; rctx.drawImage(c, 0, 0, rc.width, rc.height); rTrack?.requestFrame?.(); }
+if (DEV) window.__rec = () => ({ state: rec?.state, mime: rec?.mimeType, chunks: recChunks.length, clip: clip && [clip.name, clip.size] });
+function stopRec() { if (rec && rec.state !== 'inactive') { rec.stop(); return recDone; } return Promise.resolve(clip); }
+
 function win() {
   state = 'won'; wonAt = performance.now();
   still.width = 0; if (video.videoWidth) freeze();
@@ -475,10 +511,10 @@ function win() {
     s: 9 + Math.random() * 12, a: Math.random() * 6, va: (Math.random() - .5) * .4, c: cols[(Math.random() * cols.length) | 0] }));
   try { navigator.vibrate?.([120, 60, 200]); } catch {}
   chime();
-  setTimeout(() => requestAnimationFrame(exportShot), 1000);
+  setTimeout(() => stopRec().then(() => requestAnimationFrame(exportShot)), 2600);  // video ends after the offer pops in
 }
 
-function stopMedia() { stream?.getTracks().forEach(t => t.stop()); audio?.close(); stream = audio = null; analyser = null; }
+function stopMedia() { if (rec?.state === 'recording') rec.stop(); stream?.getTracks().forEach(t => t.stop()); audio?.close(); stream = audio = null; analyser = null; }
 
 function showResult(blob) {
   stopMedia(); busy = false;
@@ -492,6 +528,17 @@ function showResult(blob) {
     $('save').onclick = e => { e.preventDefault(); b64.then(d => Android.save(d)); };
     $('share').hidden = false;
     $('share').onclick = () => b64.then(d => Android.share(d));
+  }
+  const sv = $('saveVid'); sv.hidden = !clip; sv.onclick = null;
+  if (clip) {
+    const vurl = URL.createObjectURL(clip); sv.href = vurl; sv.download = clip.name;
+    const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (window.Android?.saveVideo) {                                   // installed app: straight into the gallery
+      const vb64 = new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result.split(',')[1]); fr.readAsDataURL(clip); });
+      sv.onclick = e => { e.preventDefault(); vb64.then(d => Android.saveVideo(d, clip.type)); };
+    } else if (ios && navigator.canShare?.({ files: [clip] })) {       // iPhone: the share sheet has «Save Video»
+      sv.onclick = e => { e.preventDefault(); navigator.share({ files: [clip] }).catch(() => {}); };
+    }
   }
   $('again').disabled = false;
   $('result').hidden = false;
@@ -556,6 +603,7 @@ function begin(s) {
   minDb = CFG.MIN_DB; maxDb = CFG.MAX_DB; countAt = performance.now(); state = s; roast.at = 0;
   if (video.paused && video.srcObject) video.play();
   hide('intro'); hide('result');
+  if (s === 'count') startRec();
 }
 
 function fakeCamera() {
@@ -587,6 +635,36 @@ function buildMarquee() {
   document.querySelector('.marquee .track').innerHTML = unit.repeat(6);
 }
 
+// Start screen: products appear one by one in the middle, with their name underneath
+const PRODUCTS = [
+  ['mw-sensitive', 'دهانشویه دندان‌های حساس'], ['mw-antiplaque', 'دهانشویه آنتی‌پلاک'], ['mw-total', 'دهانشویه توتال'],
+  ['mw-herbal', 'دهانشویه گیاهی'], ['mw-deepclean', 'دهانشویه Deep Clean'], ['mw-kids', 'دهانشویه کودک'],
+  ['sp-mint', 'اسپری خوشبوکنندهٔ نعنا'], ['sp-eucalyptus', 'اسپری خوشبوکنندهٔ اوکالیپتوس'],
+  ['tp-herbal', 'خمیردندان گیاهی'], ['tp-total8', 'خمیردندان توتال ۸'], ['tp-daily', 'خمیردندان سفیدکنندهٔ روزانه'],
+  ['tp-sensitive', 'خمیردندان ضدحساسیت'], ['tp-composite', 'خمیردندان کامپوزیت و لمینیت'], ['tp-bleaching', 'خمیردندان بلیچینگ'],
+  ['tp-kids', 'خمیردندان توت‌فرنگی کودکان']];
+async function showcase() {
+  const box = document.querySelector('.show'), pic = box.querySelector('img'), item = box.querySelector('.item'), name = box.querySelector('.name');
+  const imgs = PRODUCTS.map(([f]) => img(`products/${f}.webp`));
+  try { await imgs[0].decode(); } catch { return; }                    // no products: keep the hero's own tube
+  $('intro').classList.add('has-show');
+  if (!window.gsap) { pic.src = imgs[0].src; name.textContent = 'میسویک ' + PRODUCTS[0][1]; gsap_off(); return; }
+  gsap.from(box.querySelector('.glow'), { scale: .4, opacity: 0, duration: 1, ease: 'expo.out' });
+  for (let i = 0; ; i = (i + 1) % PRODUCTS.length) {
+    if ($('intro').hidden) { await new Promise(r => setTimeout(r, 800)); continue; }  // paused while the challenge runs
+    try { await imgs[i].decode(); } catch { continue; }
+    pic.src = imgs[i].src; name.textContent = 'میسویک ' + PRODUCTS[i][1];
+    const tl = gsap.timeline();
+    tl.fromTo(item, { opacity: 0, scale: .6, y: 40, rotate: -10 }, { opacity: 1, scale: 1, y: 0, rotate: 0, duration: .7, ease: 'back.out(1.6)' })
+      .fromTo(name, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .45, ease: 'power3.out' }, '-=.4')
+      .to(item, { y: -8, duration: 1.1, ease: 'sine.inOut' })
+      .to(item, { opacity: 0, scale: .85, y: -30, rotate: 6, duration: .45, ease: 'power2.in' })
+      .to(name, { opacity: 0, y: -8, duration: .3 }, '<');
+    await tl;
+  }
+  function gsap_off() { item.style.opacity = name.style.opacity = 1; }
+}
+
 async function boot() {
   buildMarquee(); iosHint();
   const hero = CFG.HERO ? img(CFG.HERO) : null;
@@ -610,9 +688,10 @@ async function boot() {
       .from('.tubewrap', { y: -window.innerHeight, rotate: 25, duration: 1.1, ease: 'bounce.out' }, '<')
       .from('.title', { yPercent: 60, opacity: 0, duration: .8, ease: 'expo.out' }, '-=1.1')
       .from('#intro .bar, .sub, .marquee, .note, .start', { y: 30, opacity: 0, duration: .7, stagger: .07, ease: 'power3.out' }, '-=.7')
-      .add(() => $('loader')?.remove());
+      .add(() => $('loader')?.remove())
+      .add(showcase, '-=.6');
     gsap.to('.tubewrap img', { rotate: -8, y: -12, duration: 2.6, yoyo: true, repeat: -1, ease: 'sine.inOut' });
-  } else $('loader').remove();
+  } else { $('loader').remove(); showcase(); }
 
   if (CFG.NEED_TEETH || DEBUG) loadFace();                             // warm up while the visitor reads
 }

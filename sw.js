@@ -1,6 +1,6 @@
 // Offline: everything is cached on first visit, then served from the phone.
-const V = 'laugh-v1';
-const FILES = ['./', 'index.html', 'manifest.webmanifest', 'hero.jpg', 'tube.png', 'logo-white.png', 'logo-black.png',
+const V = 'laugh-v2';
+const FILES = ['./', 'index.html', ...['mw-sensitive','mw-antiplaque','mw-total','mw-herbal','mw-deepclean','mw-kids','sp-mint','sp-eucalyptus','tp-herbal','tp-total8','tp-daily','tp-sensitive','tp-composite','tp-bleaching','tp-kids'].map(f => 'products/' + f + '.webp'), 'manifest.webmanifest', 'hero.jpg', 'tube.png', 'logo-white.png', 'logo-black.png',
   'icon-180.png', 'icon-192.png', 'icon-512.png', 'fonts/Vazirmatn.woff2',
   'vendor/gsap.min.js', 'vendor/vision_bundle.mjs', 'vendor/face_landmarker.task',
   'vendor/wasm/vision_wasm_internal.js', 'vendor/wasm/vision_wasm_internal.wasm'];
