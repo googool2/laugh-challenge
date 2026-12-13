@@ -38,34 +38,27 @@
   #loader .num{font-weight:900;font-size:15px;letter-spacing:.05em;opacity:.8}
 
   /* intro */
-  .bar{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:max(18px,env(safe-area-inset-top)) 22px 14px;z-index:6}
-  .bar img{height:17px;display:block}
-  .tag{font-size:13px;font-weight:800;background:rgba(255,255,255,.16);padding:5px 12px;border-radius:999px}
-  .hero{position:absolute;inset:-8% 0 0;z-index:0;background:center top/cover no-repeat}
-  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,35,168,.35) 0%,rgba(10,35,168,0) 30%,rgba(10,35,168,0) 48%,rgba(8,26,130,.92) 72%,#081a82 100%)}
-  .giant{position:absolute;left:0;right:0;top:calc(14% + 2vh);text-align:center;font-weight:900;font-size:min(60vw,360px);line-height:1;letter-spacing:-.03em;margin:0;z-index:1;white-space:nowrap}
-  .giant .r{color:var(--red)}
-  .tubewrap{position:absolute;left:50%;top:13%;height:47%;aspect-ratio:271/819;transform:translateX(-50%);z-index:2;pointer-events:none}
-  .tubewrap img{height:100%;width:100%;display:block;transform:rotate(-12deg);filter:drop-shadow(0 40px 50px rgba(0,0,50,.5))}
-  .has-hero .giant,.has-hero .tubewrap{display:none}
-  /* product showcase: one product at a time, over a soft spotlight that hides the hero's tube */
-  .show{position:absolute;left:0;right:0;top:5%;bottom:calc(31% + 94px + clamp(40px,12vw,64px));z-index:2;pointer-events:none;display:none}
-  .has-show .show{display:block}
-  .show .glow{position:absolute;left:16%;right:16%;top:-16%;bottom:-4%;border-radius:50%;
-    background:radial-gradient(closest-side,#ffffff 0%,#d9e6ff 34%,#6f94ff 62%,#2a55f5 82%,rgba(19,66,245,0) 100%)}
-  .show .item{position:absolute;inset:0 0 54px;display:flex;align-items:center;justify-content:center;opacity:0}
-  .show .item img{max-height:92%;max-width:68%;object-fit:contain;filter:drop-shadow(0 26px 30px rgba(0,0,70,.45))}
-  .show .name{position:absolute;left:0;right:0;margin:auto;width:max-content;bottom:4px;white-space:nowrap;background:#fff;color:var(--blue);font-weight:900;font-size:clamp(14px,4.2vw,19px);padding:7px 18px;border-radius:999px;box-shadow:0 12px 30px rgba(0,0,60,.35);opacity:0}
-  .title{position:absolute;left:22px;right:22px;bottom:calc(31% + 84px);margin:0;text-align:center;font-weight:900;font-size:clamp(40px,12vw,64px);line-height:1;z-index:3;text-shadow:0 8px 30px rgba(0,0,60,.4)}
+  .bar{position:absolute;top:0;left:0;right:0;display:flex;justify-content:center;align-items:center;padding:max(20px,env(safe-area-inset-top)) 22px 14px;z-index:6}
+  .bar img{height:19px;display:block}
+  /* start screen: full-screen carousel of the product photos, swipeable */
+  #intro{--b:max(30px,env(safe-area-inset-bottom));touch-action:pan-y}
+  .car{position:absolute;inset:0;z-index:0;overflow:hidden;background:var(--deep)}
+  .car img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;opacity:0;transition:opacity .9s ease}
+  .car img.on{opacity:1;animation:kb 7s ease-out forwards}
+  @keyframes kb{from{transform:scale(1.08)}to{transform:scale(1)}}
+  .car::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,26,130,.45) 0,rgba(8,26,130,0) 13%,rgba(8,26,130,0) 52%,rgba(8,26,130,.55) 70%,#081a82 100%)}
+  .pname{position:absolute;left:0;right:0;margin:auto;width:max-content;max-width:90%;bottom:calc(var(--b) + 270px);white-space:nowrap;background:#fff;color:var(--blue);font-weight:900;font-size:clamp(14px,4.2vw,18px);padding:7px 18px;border-radius:999px;box-shadow:0 12px 30px rgba(0,0,60,.35);z-index:3;transition:opacity .35s,transform .35s var(--ease)}
+  .pname.out{opacity:0;transform:translateY(10px)}
+  .title{position:absolute;left:22px;right:22px;bottom:calc(var(--b) + 196px);margin:0;text-align:center;font-weight:900;font-size:clamp(36px,10.5vw,54px);line-height:1;z-index:3;text-shadow:0 8px 30px rgba(0,0,60,.4)}
   .title .r{color:var(--red);background:#fff;padding:0 .18em;border-radius:.18em;display:inline-block;transform:rotate(-3deg)}
-  .sub{position:absolute;left:22px;right:22px;bottom:31%;margin:0;text-align:center;font-size:clamp(14px,4vw,18px);line-height:1.8;font-weight:500;z-index:3}
+  .sub{position:absolute;left:22px;right:22px;bottom:calc(var(--b) + 144px);margin:0;text-align:center;font-size:clamp(13px,3.7vw,16px);line-height:1.7;font-weight:500;z-index:3}
   .sub b{font-weight:900}
-  .marquee{position:absolute;left:-10%;right:-10%;bottom:20%;transform:rotate(-4deg);background:#fff;color:var(--blue);padding:12px 0;overflow:hidden;z-index:3;box-shadow:0 20px 40px rgba(0,0,60,.3)}
-  .marquee .track{display:flex;width:max-content;font-weight:900;font-size:20px;white-space:nowrap;animation:mq 18s linear infinite}
+  .marquee{position:absolute;left:-10%;right:-10%;bottom:calc(var(--b) + 84px);transform:rotate(-3deg);background:#fff;color:var(--blue);padding:9px 0;overflow:hidden;z-index:3;box-shadow:0 20px 40px rgba(0,0,60,.3)}
+  .marquee .track{display:flex;width:max-content;font-weight:900;font-size:17px;white-space:nowrap;animation:mq 18s linear infinite}
   .marquee span{padding:0 14px}
   .marquee i{font-style:normal;color:var(--red)}
   @keyframes mq{to{transform:translateX(50%)}}
-  .start{position:absolute;left:50%;bottom:max(26px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;border:0;border-radius:999px;padding:18px 46px;min-width:230px;background:var(--red);color:#fff;font:900 21px Vazirmatn,sans-serif;cursor:pointer;box-shadow:0 18px 40px rgba(120,0,20,.35);transition:transform .25s var(--ease);overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap}
+  .start{position:absolute;left:50%;bottom:var(--b);transform:translateX(-50%);z-index:4;border:0;border-radius:999px;padding:18px 46px;min-width:230px;background:var(--red);color:#fff;font:900 21px Vazirmatn,sans-serif;cursor:pointer;box-shadow:0 18px 40px rgba(120,0,20,.35);transition:transform .25s var(--ease);overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap}
   .start:active:not(:disabled){transform:translateX(-50%) scale(.94)}
   .start:disabled{cursor:default}
   .start .bar-fill{position:absolute;inset:0;background:rgba(255,255,255,.3);transform-origin:right;transform:scaleX(0)}
@@ -74,7 +67,7 @@
   .start.loading{animation:pulse 1s ease-in-out infinite}
   @keyframes pulse{50%{box-shadow:0 18px 50px rgba(255,45,58,.65)}}
   .start>*{position:relative}
-  .note{position:absolute;left:28px;right:28px;bottom:calc(max(26px,env(safe-area-inset-bottom)) + 74px);text-align:center;font-size:11.5px;line-height:1.7;opacity:.75;z-index:4;margin:0;white-space:normal}
+  .note{position:absolute;left:16px;right:16px;bottom:calc(var(--b) - 25px);text-align:center;font-size:10.5px;line-height:1.6;opacity:.7;z-index:4;margin:0;white-space:normal}
   #ios{position:absolute;left:14px;right:14px;top:calc(max(18px,env(safe-area-inset-top)) + 46px);z-index:8;margin:0;background:#fff;color:#0a23a8;border-radius:16px;padding:12px 16px 12px 40px;font-size:13.5px;line-height:1.8;box-shadow:0 14px 36px rgba(0,0,60,.35)}
   #ios b{font-weight:900}#ios svg{vertical-align:-3px;color:var(--blue)}
   #ios button{position:absolute;left:8px;top:8px;border:0;background:none;font:900 18px Vazirmatn;color:#8890b0;cursor:pointer}
@@ -107,11 +100,9 @@
 <div id="loader"><img src="logo-white.png" alt="MISSWAKE"><div class="track"><div class="fill"></div></div><div class="num">۰٪</div></div>
 
 <section class="screen grain" id="intro">
-  <div class="hero" id="hero"></div>
-  <div class="bar"><img src="logo-white.png" alt="MISSWAKE"><span class="tag">چالش خنده</span></div>
-  <h1 class="giant">بخن<span class="r">د</span></h1>
-  <div class="tubewrap"><img src="tube.png" alt="تیوب خمیردندان میسویک"></div>
-  <div class="show" aria-live="polite"><div class="glow"></div><div class="item"><img alt=""></div><div class="name"></div></div>
+  <div class="car" id="car"></div>
+  <div class="bar"><img src="logo-white.png" alt="MISSWAKE"></div>
+  <div class="pname out" id="pname" aria-live="polite"></div>
   <h2 class="title">چالش <span class="r">خنده</span></h2>
   <p class="sub">بلند بخند و <b>دندونات رو نشون بده</b>؛<br>نوار که قرمز شد، عکست آماده‌ست.</p>
   <div class="marquee" aria-hidden="true"><div class="track"></div></div>
@@ -124,7 +115,7 @@
 </section>
 
 <section class="screen grain" id="result" hidden>
-  <div class="bar"><img src="logo-white.png" alt="MISSWAKE"><span class="tag">چالش خنده</span></div>
+  <div class="bar"><img src="logo-white.png" alt="MISSWAKE"></div>
   <h2>رکورد زدی!</h2>
   <div class="card"><img id="shot" alt="عکس خندهٔ تو"></div>
   <div class="row">
@@ -154,7 +145,6 @@ const CFG = {
   OFFER_TOP: 'با انتشار این پست،',                       // offer stickers on the story image
   OFFER_MAIN: ['برات ', 'میسویک', ' می‌فرستیم!'],          // middle part is highlighted
   MENTION: 'یادت نره ما رو منشن کنی!',
-  HERO: 'hero.jpg',     // intro background art; leave '' to use the tube layout
   ROAST_MS: 1900,       // how often the cheeky line changes
 };
 const ROAST = {
@@ -178,7 +168,7 @@ const fa = n => Math.round(n).toLocaleString('fa-IR');
 const $ = id => document.getElementById(id);
 const c = $('c'), ctx = c.getContext('2d'), video = $('v');
 const img = src => { const i = new Image(); i.src = src; return i; };
-const tubeImg = img('tube.png'), logoW = img('logo-white.png');
+const tubeImg = img('tube.png'), logoW = img('logo-white.png'), lineupImg = img('lineup.webp');
 
 let state = 'idle', level = 0, shown = 0, db = -100, redSince = 0, wonAt = 0, countAt = 0, confetti = [];
 let minDb = CFG.MIN_DB, maxDb = CFG.MAX_DB, noise = [];
@@ -292,10 +282,7 @@ function drawChrome(won) {
   const lh = 52; ctx.drawImage(logoW, 54, 92, lh * logoW.naturalWidth / logoW.naturalHeight, lh);
   ctx.font = `900 40px ${FONT}`; const tw = ctx.measureText('چالش خنده').width + 56;
   ctx.fillStyle = RED; rr(W - 54 - tw, 84, tw, 70, 35); ctx.fill(); text('چالش خنده', W - 54 - tw / 2, 133, 40, '#fff');
-  const h = 470, w = h * tubeImg.naturalWidth / tubeImg.naturalHeight;   // the real tube, peeking in
-  ctx.save(); ctx.translate(120, H - 150); ctx.rotate(-0.32 + (won ? Math.sin(performance.now() / 120) * .04 : 0));
-  ctx.shadowColor = 'rgba(0,0,40,.5)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 26;
-  ctx.drawImage(tubeImg, -w / 2, -h / 2, w, h); ctx.restore();
+  if (lineupImg.naturalWidth) { const lh = W * lineupImg.naturalHeight / lineupImg.naturalWidth; ctx.drawImage(lineupImg, 0, H - lh, W, lh); }  // every product in one row
 }
 
 // liquid laugh meter on the right edge
@@ -354,7 +341,7 @@ function drawRoast(now, won) {
     }
     t = roast.t; k = Math.min(1, (now - roast.at) / 320);
   }
-  const s = .55 + .45 * easeBack(k), y = won ? 340 : H - 280;
+  const s = .55 + .45 * easeBack(k), y = won ? 340 : H - 440;
   ctx.save(); ctx.translate(560, y); ctx.rotate(-.05); ctx.scale(s, s);
   ctx.font = `900 92px ${FONT}`; const w = ctx.measureText(t).width + 90;
   ctx.shadowColor = 'rgba(0,0,40,.45)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 16;
@@ -424,7 +411,7 @@ function sticker(parts, x, y, rot, size, bg, k) {
 
 // the offer as three stacked stickers at the bottom (ms = time since it started appearing)
 function drawOffer(ms) {
-  const k = i => (ms - i * 140) / 380, y = H - 470;
+  const k = i => (ms - i * 140) / 380, y = H - 600;
   sticker([[CFG.OFFER_TOP, DEEP]], 640, y, -.07, 50, SKY, k(0));
   const [a, hi, b] = CFG.OFFER_MAIN;
   sticker([[a, '#fff'], [hi, '#ffe14c'], [b, '#fff']], 590, y + 128, .04, 74, RED, k(1));
@@ -643,34 +630,32 @@ const PRODUCTS = [
   ['tp-herbal', 'خمیردندان گیاهی'], ['tp-total8', 'خمیردندان توتال ۸'], ['tp-daily', 'خمیردندان سفیدکنندهٔ روزانه'],
   ['tp-sensitive', 'خمیردندان ضدحساسیت'], ['tp-composite', 'خمیردندان کامپوزیت و لمینیت'], ['tp-bleaching', 'خمیردندان بلیچینگ'],
   ['tp-kids', 'خمیردندان توت‌فرنگی کودکان']];
-async function showcase() {
-  const box = document.querySelector('.show'), pic = box.querySelector('img'), item = box.querySelector('.item'), name = box.querySelector('.name');
-  const imgs = PRODUCTS.map(([f]) => img(`products/${f}.webp`));
-  try { await imgs[0].decode(); } catch { return; }                    // no products: keep the hero's own tube
-  $('intro').classList.add('has-show');
-  if (!window.gsap) { pic.src = imgs[0].src; name.textContent = 'میسویک ' + PRODUCTS[0][1]; gsap_off(); return; }
-  gsap.from(box.querySelector('.glow'), { scale: .4, opacity: 0, duration: 1, ease: 'expo.out' });
-  for (let i = 0; ; i = (i + 1) % PRODUCTS.length) {
-    if ($('intro').hidden) { await new Promise(r => setTimeout(r, 800)); continue; }  // paused while the challenge runs
-    try { await imgs[i].decode(); } catch { continue; }
-    pic.src = imgs[i].src; name.textContent = 'میسویک ' + PRODUCTS[i][1];
-    const tl = gsap.timeline();
-    tl.fromTo(item, { opacity: 0, scale: .6, y: 40, rotate: -10 }, { opacity: 1, scale: 1, y: 0, rotate: 0, duration: .7, ease: 'back.out(1.6)' })
-      .fromTo(name, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .45, ease: 'power3.out' }, '-=.4')
-      .to(item, { y: -8, duration: 1.1, ease: 'sine.inOut' })
-      .to(item, { opacity: 0, scale: .85, y: -30, rotate: 6, duration: .45, ease: 'power2.in' })
-      .to(name, { opacity: 0, y: -8, duration: .3 }, '<');
-    await tl;
-  }
-  function gsap_off() { item.style.opacity = name.style.opacity = 1; }
+// full-screen product photos: auto-advance, swipe to change, name underneath
+let carAt = 0, carTimer = 0;
+const carImgs = PRODUCTS.map(([f, n]) => { const im = new Image(); im.alt = 'میسویک ' + n; im.decoding = 'async'; im.dataset.src = `slides/${f}.webp`; return im; });
+function carLoad(i) { const im = carImgs[(i + PRODUCTS.length) % PRODUCTS.length]; if (!im.src) im.src = im.dataset.src; return im; }
+function carGo(i) {
+  const n = PRODUCTS.length; i = (i + n) % n;
+  const im = carLoad(i); carLoad(i + 1);
+  carImgs[carAt].classList.remove('on'); carAt = i;
+  void im.offsetWidth; im.classList.add('on');
+  const p = $('pname'); p.classList.add('out');
+  setTimeout(() => { p.textContent = 'میسویک ' + PRODUCTS[i][1]; p.classList.remove('out'); }, 250);
+  clearInterval(carTimer); carTimer = setInterval(() => { if (!$('intro').hidden) carGo(carAt + 1); }, 3400);
+}
+function carousel() {
+  $('car').append(...carImgs);
+  carGo(0);
+  let x0 = null;                                                        // swipe: left = next (RTL reads the same as a story)
+  $('intro').addEventListener('pointerdown', e => { x0 = e.target.closest('button') ? null : e.clientX; });
+  $('intro').addEventListener('pointerup', e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) carGo(carAt + (dx < 0 ? 1 : -1)); });
 }
 
 async function boot() {
   buildMarquee(); iosHint();
-  const hero = CFG.HERO ? img(CFG.HERO) : null;
-  const heroReady = hero ? hero.decode().then(() => { $('hero').style.backgroundImage = `url(${CFG.HERO})`; $('intro').classList.add('has-hero'); }).catch(() => {}) : null;
+  const first = carLoad(0).decode().catch(() => {});
   const ready = Promise.all([document.fonts.load(`900 100px ${FONT}`), document.fonts.load(`700 40px ${FONT}`),
-    tubeImg.decode(), logoW.decode(), heroReady]).catch(() => {});
+    tubeImg.decode(), logoW.decode(), lineupImg.decode().catch(() => {}), first]).catch(() => {});
   const num = document.querySelector('#loader .num'), fill = document.querySelector('#loader .fill');
   if (window.gsap) {
     const p = { v: 0 };
@@ -683,15 +668,11 @@ async function boot() {
   if (window.gsap) {
     const tl = gsap.timeline();
     tl.to('#loader', { clipPath: 'inset(0 0 100% 0)', duration: .8, ease: 'expo.inOut' })
-      .from('#hero', { scale: 1.15, duration: 1.6, ease: 'expo.out' }, '-=.4')
-      .from('.giant', { yPercent: 40, opacity: 0, duration: 1, ease: 'expo.out' }, '<')
-      .from('.tubewrap', { y: -window.innerHeight, rotate: 25, duration: 1.1, ease: 'bounce.out' }, '<')
+      .add(carousel, '-=.5')
       .from('.title', { yPercent: 60, opacity: 0, duration: .8, ease: 'expo.out' }, '-=1.1')
       .from('#intro .bar, .sub, .marquee, .note, .start', { y: 30, opacity: 0, duration: .7, stagger: .07, ease: 'power3.out' }, '-=.7')
-      .add(() => $('loader')?.remove())
-      .add(showcase, '-=.6');
-    gsap.to('.tubewrap img', { rotate: -8, y: -12, duration: 2.6, yoyo: true, repeat: -1, ease: 'sine.inOut' });
-  } else { $('loader').remove(); showcase(); }
+      .add(() => $('loader')?.remove());
+  } else { $('loader').remove(); carousel(); }
 
   if (CFG.NEED_TEETH || DEBUG) loadFace();                             // warm up while the visitor reads
 }
