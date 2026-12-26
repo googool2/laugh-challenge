@@ -1,6 +1,6 @@
-import {createDetector, compare, overlay, clearOverlay} from './face.js?v=gallery3';
-import {showStory,clearStory,storyAction,stopPreview} from './story.js?v=gallery3';
-import {audioScreen,countCue,shutter,revealCue} from './sound.js?v=gallery3';
+import {createDetector, compare, overlay, clearOverlay} from './face.js?v=smile4';
+import {showStory,clearStory,storyAction,stopPreview} from './story.js?v=smile4';
+import {audioScreen,countCue,shutter,revealCue} from './sound.js?v=smile4';
 const $=id=>document.getElementById(id);
 const fa=n=>String(n).replace(/[0-9]/g, c=>'۰۱۲۳۴۵۶۷۸۹'[+c]);
 const SECONDS=5, PASS=70;
@@ -12,11 +12,11 @@ let stream, detector, ready, videoReady, clock, lost, lastTick, lastGood, lastVi
 const view=document.createElement('canvas'),vctx=view.getContext('2d',{alpha:false});
 const slider=$('slider');
 const sharp=document.createElement('canvas'), high=sharp.getContext('2d',{alpha:false});
-let shots=[], withPhotos=false, frameCrop=null, sharpReady=false, previewOnly=false;
+let shots=[], withPhotos=false, frameCrop=null, sharpReady=false;
 function discardShots(){
   clearStory();
   for(const image of shots)image.width=0;
-  shots=[];withPhotos=false;previewOnly=false;
+  shots=[];withPhotos=false;
   $('backStory').hidden=true;
 }
 function captureRound(){
@@ -37,7 +37,7 @@ function captureRound(){
 function visitStory(){
   if(shots.length!==10)return;
   show('story');
-  showStory({shots,scores,gallery,best:scores.indexOf(Math.max(...scores)),demo:practice,sample:previewOnly,logo:document.querySelector('#home .brand img')},previewOnly);
+  showStory({shots,scores,gallery,best:scores.indexOf(Math.max(...scores)),demo:practice,logo:document.querySelector('#home .brand img')});
 }
 function choose(){
   seq++;stopMedia();clearPrivate();discardShots();practice=false;show('choice');
@@ -47,7 +47,7 @@ function show(id) {
   stage=id;audioScreen(id);
   for(const s of document.querySelectorAll('.screen'))s.hidden=s.id!==id;
   $('demoBadge').hidden=!practice||!['play','reveal','finish'].includes(id);
-  document.body.dataset.stage=id;audioScreen(id);
+  document.body.dataset.stage=id;
   $(id).scrollTop=0;window.scrollTo(0,0);
 }
 function stopMedia(){
@@ -69,11 +69,13 @@ function failure(message){
   ++seq;stopMedia();clearPrivate();discardShots();text('errorText',message);show('error');
 }
 async function loadArt(){
-  const r=await fetch('./art/pool.json?v=gallery3');
+  const r=await fetch('./art/pool.json?v=smile4');
   if(!r.ok)throw Error('art');
   const data=await r.json();
   if(data.length!==titles.length||data.some(d=>!d?.pose||!d.metrics))throw Error('art');
-  return data.map((d,i)=>({...d,id:i,title:titles[i]}));
+  const eligible=data.map((d,i)=>({...d,id:i,title:titles[i]})).filter(a=>a.teeth);
+  if(eligible.length<10)throw Error('art');
+  return eligible;
 }
 function shuffled(list){
   const copy=list.slice();
@@ -89,10 +91,17 @@ async function deal(key){
   const previous=new Set(gallery?.map(a=>a.id));
   const fresh=shuffled(pool.filter(a=>!previous.has(a.id)));
   const other=shuffled(pool.filter(a=>previous.has(a.id)));
-  const pick=shuffled([...fresh,...other].slice(0,10));
+  // All eligible paintings have a visible row of teeth. Give the
+  // broadest grins the opening and closing slots while varying the rest.
+  const unplayed=[...fresh,...other];
+  const wide=unplayed.filter(a=>a.broad);
+  const featured=wide.slice(0,Math.min(wide.length,2));
+  if(featured.length!==2)throw Error('art');
+  const middle=unplayed.filter(a=>!featured.includes(a)).slice(0,8);
+  const pick=[featured[0],...shuffled(middle),featured[1]];
   const loaded=await Promise.all(pick.map(async a=>{
     const img=new Image();
-    img.src='./art/'+String(a.id+1).padStart(2,'0')+'.webp';
+    img.src='./art/'+String(a.id+1).padStart(2,'0')+'.webp?v=smile4';
     await img.decode();return {...a,img};
   }));
   if(key!==seq)return;
@@ -241,7 +250,7 @@ function tick(t){
       if(!stableStart)stableStart=t;
       if(practice||t-stableStart>=450){
         if(!wasLost)clock+=dt;
-        if(!practice)text('prompt',clock>=3500?'همین‌جوری بمون!':'مثل تابلو بخند!');
+        if(!practice)text('prompt',clock>=3500?'همین‌جوری بمون!':index===0?'یه لبخند بزن که دندونات پیدا باشه!':'مثل تابلو بخند!');
       }else if(!practice)text('prompt','آماده‌ای؟');
       updateBar(SECONDS*1000-clock);
       if(clock>=SECONDS*1000&&lastGood){freeze(a);return}
@@ -285,21 +294,6 @@ function finish(){
   text('backStory',practice?'کلیپ تمرینی':'دیدن کلیپ من');
   if(withPhotos&&shots.length===10)visitStory();else show('finish');
 }
-async function sample(){
-  const key=++seq;stopMedia();clearPrivate();discardShots();
-  practice=true;previewOnly=true;show('prepare');text('status','چند لحظه تا نمایش کلیپ…');
-  try{
-    await deal(key);
-    if(key!==seq)return;
-    for(const i of gallery.keys()){
-      const a=gallery[(i+1)%gallery.length];
-      const c=document.createElement('canvas');c.width=540;c.height=720;
-      c.getContext('2d').drawImage(a.img,0,0,540,720);shots.push(c);
-    }
-    scores=gallery.map((a,i)=>compare(gallery[(i+1)%gallery.length].metrics,a.metrics).score);
-    visitStory();
-  }catch{if(key===seq)failure(errorFor(Error('art')))}
-}
 document.addEventListener('click',e=>{
   const action=e.target.closest('[data-action]')?.dataset.action;
   if(action==='exit')home();
@@ -311,9 +305,9 @@ document.addEventListener('click',e=>{
   if(action==='story'&&stage==='finish')visitStory();
   if(stage==='story'){
     if(action==='card'){
-      if(previewOnly)home();else {stopPreview();show('finish')}
+      stopPreview();show('finish')
     }else if(action==='discard'){
-      if(previewOnly)home();else {discardShots();show('finish')}
+      discardShots();show('finish')
     }else if(action)storyAction(action);
   }
   if(action==='next'&&stage==='reveal'){
@@ -335,4 +329,3 @@ document.addEventListener('visibilitychange',()=>{
 });
 window.addEventListener('pagehide',home);
 show('home');warmup().catch(()=>{});
-if(new URLSearchParams(location.search).has('preview'))sample();

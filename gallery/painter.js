@@ -309,7 +309,7 @@ export function paint(canvas, t, data) {
       ctx.fillStyle = 'rgba(217,191,133,.28)';
       ctx.fillRect(66, 779, 264, 1);
       ctx.fillRect(390, 779, 264, 1);
-      type(ctx, data.sample?'لبخند نمونه':'بهترین لبخندت', 522, 822, 30, 600, GOLD, 260);
+      type(ctx, 'بهترین لبخندت', 522, 822, 30, 600, GOLD, 260);
       titleLines(ctx, selected.title, 198, 822, 272);
 
       ctx.fillStyle = 'rgba(255,246,230,.045)';

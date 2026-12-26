@@ -1,6 +1,6 @@
-import {paint,DURATION} from './painter.js?v=gallery3';
-import {exportStory} from './encode.js?v=gallery3';
-import {storyBeat,stopBeat,soundOn} from './sound.js?v=gallery3';
+import {paint,DURATION} from './painter.js?v=smile4';
+import {exportStory} from './encode.js?v=smile4';
+import {storyBeat,stopBeat,soundOn} from './sound.js?v=smile4';
 
 const $=id=>document.getElementById(id);
 const art=$('cut'),share=$('shareStory'),save=$('saveStory');
@@ -16,7 +16,6 @@ function buttons(enabled){
 }
 function preview(){
   storyBeat();
-  $('replay').lastChild.textContent=current?.sample&&soundOn()?' پخش با صدا':' پخش دوباره';
   cancelAnimationFrame(raf);
   $('replay').hidden=true;
   const start=performance.now();
@@ -61,7 +60,7 @@ async function build(){
     clip=file;
     share.textContent='استوری کن';
     save.textContent='ذخیرهٔ ویدئو';
-    status(data.sample?'برای امتحان کردن بازی، «شروع بازی» رو بزن.':canSend(file)?'اینستاگرام رو انتخاب کن و میسویک رو منشن کن.':'ویدئو رو ذخیره کن و از گالری به استوری اضافه کن.');
+    status(canSend(file)?'اینستاگرام رو انتخاب کن و میسویک رو منشن کن.':'ویدئو رو ذخیره کن و از گالری به استوری اضافه کن.');
     buttons(true);
   }catch{
     if(seq!==key||abort.signal.aborted)return;
@@ -101,18 +100,16 @@ export function clearStory(){
   messageUntil=0;status('');buttons(false);
   $('replay').hidden=true;
 }
-export async function showStory(data,sample=false){
+export async function showStory(data){
   stopPreview();
   const key=++seq;
   current=data;
   const demo=data.demo;
-  $('storyLabel').textContent=sample?'نمونهٔ کلیپ':demo?'کلیپ تمرینی':'کلیپ لبخندت';
-  $('replay').lastChild.textContent=sample&&soundOn()?' پخش با صدا':' پخش دوباره';
-  $('discard').hidden=sample;
+  $('storyLabel').textContent=demo?'کلیپ تمرینی':'کلیپ لبخندت';
   $('discard').textContent=demo?'حذف کلیپ':'حذف عکس‌ها';
-  document.querySelector('#story [data-action=card]').textContent=sample?'شروع بازی ←':'کارنامه ←';
-  $('gift').hidden=demo&&!sample;
-  $('sampleNote').hidden=!demo||sample;
+  document.querySelector('#story [data-action=card]').textContent='کارنامه ←';
+  $('gift').hidden=demo;
+  $('sampleNote').hidden=!demo;
   $('sampleNote').textContent='برای کلیپ با عکس‌های خودت، «بازی با کلیپ» رو انتخاب کن.';
   const made=!!(clip||poster);
   save.textContent=poster?'ذخیرهٔ عکس':'ذخیرهٔ ویدئو';
