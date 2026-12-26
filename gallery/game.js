@@ -1,6 +1,6 @@
-import {createDetector, compare, overlay, clearOverlay} from './face.js?v=smile4';
-import {showStory,clearStory,storyAction,stopPreview} from './story.js?v=smile4';
-import {audioScreen,countCue,shutter,revealCue} from './sound.js?v=smile4';
+import {createDetector, compare, overlay, clearOverlay} from './face.js?v=pick5';
+import {showStory,clearStory,storyAction,stopPreview} from './select.js?v=pick5';
+import {audioScreen,countCue,shutter,revealCue} from './sound.js?v=pick5';
 const $=id=>document.getElementById(id);
 const fa=n=>String(n).replace(/[0-9]/g, c=>'۰۱۲۳۴۵۶۷۸۹'[+c]);
 const SECONDS=5, PASS=70;
@@ -12,35 +12,35 @@ let stream, detector, ready, videoReady, clock, lost, lastTick, lastGood, lastVi
 const view=document.createElement('canvas'),vctx=view.getContext('2d',{alpha:false});
 const slider=$('slider');
 const sharp=document.createElement('canvas'), high=sharp.getContext('2d',{alpha:false});
-let shots=[], withPhotos=false, frameCrop=null, sharpReady=false;
+let paintings=[],shots=[], withPhotos=false, frameCrop=null, sharpReady=false;
 function discardShots(){
   clearStory();
-  for(const image of shots)image.width=0;
-  shots=[];withPhotos=false;
+  for(const image of [...paintings,...shots])image.width=0;
+  paintings=[];shots=[];withPhotos=false;
   $('backStory').hidden=true;
 }
 function captureRound(){
-  if(!withPhotos&&!practice)return;
-  const shot=document.createElement('canvas');shot.width=540;shot.height=720;
+  if(!withPhotos)return;
+  const copy=document.createElement('canvas');
+  copy.width=board.width;copy.height=board.height;
+  copy.getContext('2d',{alpha:false}).drawImage(board,0,0);
+  paintings.push(copy);
+  const shot=document.createElement('canvas');shot.width=720;shot.height=720;
   const g=shot.getContext('2d',{alpha:false});
-  if(practice) g.drawImage(board,0,0,540,720);
-  else{
+  {
     const src=sharpReady?sharp:view, f=frameCrop;
-    const k=src.width/view.width,w=Math.min(src.width,src.height*.75,f.span*k),h=w/0.75;
+    const k=src.width/view.width,w=Math.min(src.width,src.height,f.span*k*1.08),h=w;
     const x=Math.min(src.width-w,Math.max(0,f.x*k-w*.5));
     const y=Math.min(src.height-h,Math.max(0,f.eyeY*k-h*.40));
-    g.translate(540,0);g.scale(-1,1);
-    g.drawImage(src,x,y,w,h,0,0,540,720);
+    g.translate(720,0);g.scale(-1,1);
+    g.drawImage(src,x,y,w,h,0,0,720,720);
   }
   shots.push(shot);
 }
 function visitStory(){
   if(shots.length!==10)return;
   show('story');
-  showStory({shots,scores,gallery,best:scores.indexOf(Math.max(...scores)),demo:practice,logo:document.querySelector('#home .brand img')});
-}
-function choose(){
-  seq++;stopMedia();clearPrivate();discardShots();practice=false;show('choice');
+  showStory({shots,paintings,scores,gallery,best:scores.indexOf(Math.max(...scores)),demo:practice,logo:document.querySelector('#home .brand img')});
 }
 const text=(id,value)=>{const el=$(id);if(el.textContent!==value)el.textContent=value};
 function show(id) {
@@ -69,7 +69,7 @@ function failure(message){
   ++seq;stopMedia();clearPrivate();discardShots();text('errorText',message);show('error');
 }
 async function loadArt(){
-  const r=await fetch('./art/pool.json?v=smile4');
+  const r=await fetch('./art/pool.json?v=pick5');
   if(!r.ok)throw Error('art');
   const data=await r.json();
   if(data.length!==titles.length||data.some(d=>!d?.pose||!d.metrics))throw Error('art');
@@ -101,7 +101,7 @@ async function deal(key){
   const pick=[featured[0],...shuffled(middle),featured[1]];
   const loaded=await Promise.all(pick.map(async a=>{
     const img=new Image();
-    img.src='./art/'+String(a.id+1).padStart(2,'0')+'.webp?v=smile4';
+    img.src='./art/'+String(a.id+1).padStart(2,'0')+'.webp?v=pick5';
     await img.decode();return {...a,img};
   }));
   if(key!==seq)return;
@@ -122,8 +122,8 @@ function errorFor(err){
   if(err.message==='art')return 'تصویرها کامل نرسیدن. اینترنت رو بررسی کن و دوباره امتحان کن.';
   return 'دوربین یا تشخیص لبخند آماده نشد. لینک رو مستقیم در سافاری یا کروم باز کن یا بدون دوربین تمرین کن.';
 }
-async function start(demo,allow=false){
-  const key=++seq;stopMedia();clearPrivate();discardShots();withPhotos=allow&&!demo;
+async function start(demo){
+  const key=++seq;stopMedia();clearPrivate();discardShots();withPhotos=!demo;
   practice=demo;index=0;scores=[];show('prepare');text('status',demo?'داریم ۱۰ تا تابلو انتخاب می‌کنیم…':'برای شروع، اجازهٔ دوربین رو بده.');
   try{
     if(!demo){
@@ -274,7 +274,7 @@ function freeze(a){
   $('reveal').classList.toggle('passed',pass);
   text('verdict',score>=90?'مو نمی‌زنه!':pass?'قبول شدی!':score>=60?'یه کم مونده بود!':'این یکی سخت بود!');
   text('tip',score>=90?'انگار مدل نقاش خودت بودی!':result.hint||'یه بار دیگه امتحان کن.');
-  text('nextBtn',index===9?(withPhotos?'کلیپم رو ببینم':'نتیجهٔ نهایی'):'تابلوی بعدی');
+  text('nextBtn',index===9?(withPhotos?'انتخاب عکس استوری':'نتیجهٔ نهایی'):'تابلوی بعدی');
   if(index===9)stopMedia();
   else if(!practice){video.pause();stream.getVideoTracks().forEach(t=>t.enabled=false)}
   const key=seq;
@@ -291,17 +291,15 @@ function finish(){
     item.append(im,b);list.append(item);
   });
   $('backStory').hidden=shots.length!==10;
-  text('backStory',practice?'کلیپ تمرینی':'دیدن کلیپ من');
+  text('backStory','انتخاب عکس استوری');
   if(withPhotos&&shots.length===10)visitStory();else show('finish');
 }
 document.addEventListener('click',e=>{
   const action=e.target.closest('[data-action]')?.dataset.action;
   if(action==='exit')home();
-  if(action==='start')choose();
-  if(action==='opt-in'&&stage==='choice')start(false,true);
-  if(action==='opt-out'&&stage==='choice')start(false,false);
+  if(action==='start')start(false);
   if(action==='demo')start(true);
-  if(action==='again'&&stage==='finish')practice?start(true):choose();
+  if(action==='again'&&stage==='finish')practice?start(true):start(false);
   if(action==='story'&&stage==='finish')visitStory();
   if(stage==='story'){
     if(action==='card'){

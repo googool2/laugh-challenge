@@ -41,14 +41,11 @@ async function play(key){
 }
 function sync(){
   if(!enabled||document.hidden||!active||screen==='error'){stop();return}
-  if(screen==='story'){
-    if(storyClock&&performance.now()-storyClock<7600)play('story');else stop();
-  }else if(screen!=='home'||track?.key==='bg')play('bg');else stop();
+  if(screen!=='home'||track?.key==='bg')play('bg');else stop();
 }
 export function audioScreen(name){
   screen=name;
   if(name==='play')lastCount=5;
-  if(name==='story'){stop();storyClock=0;if(active&&enabled)load('story').catch(()=>{});return}
   if(name==='home'){stop();return}
   sync();
 }
@@ -101,8 +98,7 @@ document.addEventListener('click',e=>{
   const action=e.target.closest('[data-action]')?.dataset.action;
   if(!action)return;
   unlock();
-  if(['start','opt-in','opt-out','next','again','demo','card'].includes(action))tap(590,280,85,.087);
-  if(action==='next'&&document.getElementById('roundNo').textContent==='۹'&&active&&enabled)load('story').catch(()=>{});
+  if(['start','next','again','demo','card'].includes(action))tap(590,280,85,.087);
 },true);
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){stop();context?.suspend().catch(()=>{})}

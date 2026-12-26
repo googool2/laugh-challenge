@@ -1,0 +1,30 @@
+#story{height:auto;min-height:100svh;justify-content:space-evenly;gap:8px;overflow:hidden;padding-inline:18px}
+#story .game-header{height:34px;min-height:34px}
+.pickTitle{font-size:clamp(18px,5.25vw,24px)}
+.pickTitle em{color:var(--gold);font-style:normal}
+.deck{position:relative;touch-action:pan-y;user-select:none;--side:min(75vw,41svh,372px);height:var(--side);margin:4px -18px;flex-shrink:0}
+.portrait{position:absolute;top:0;left:50%;height:100%;aspect-ratio:1;width:var(--side);background:#142239;border-radius:20px;padding:4px;border:1.5px solid var(--gold);box-shadow:0 10px 24px #02091680;overflow:hidden;transform:translateX(calc(-50% + var(--drag,0px)));z-index:2;cursor:grab}
+.portrait canvas{width:100%;height:100%;border-radius:16px;display:block;pointer-events:none}
+.portrait b,.portrait small{position:absolute;top:15px;right:14px;background:#091425ee;border-radius:20px;padding:5px 13px;font-size:15px;line-height:1.5;pointer-events:none}
+.portrait small{top:auto;bottom:15px;color:#ffe29e;font-size:12px}
+.portrait.pos0,.portrait.pos2{z-index:1;opacity:.62;transform:translateX(calc(50% - 1px + var(--drag,0px))) scale(.9);border-color:#ffffff38}
+.portrait.pos2{transform:translateX(calc(-150% + 1px + var(--drag,0px))) scale(.9)}
+#pickNav{display:flex;justify-content:space-between;align-items:center;width:min(100%,372px);align-self:center}
+#pickNav>button,#inspect,#proof button{background:#ffffff08;color:var(--gold);border:1px solid #d8bc8440;border-radius:30px}
+#pickNav>button{width:40px;height:40px;font:22px Arial}
+#pickName{font-size:14px}
+#dots{display:flex;justify-content:center}
+#dots button{width:20px;height:22px;background:none;display:grid;place-items:center;padding:0}
+#dots button:after{content:'';background:var(--tone);height:6px;width:6px;opacity:.6;border-radius:10px}
+#dots [aria-current=true]:after{width:16px;opacity:1}
+#inspect{padding:6px 21px;align-self:center;font-size:13px}
+#story .offer{border-top:1px solid var(--line);padding-top:10px;margin:0}
+#story .offer-icon{display:none}
+#story .story-actions button{font-size:14px}
+#proof{border:0;background:#0b1522;color:white;border-radius:12px;padding:8px;max-width:96vw;max-height:96svh}
+#proof::backdrop{background:#040916df}
+#proof button{padding:6px 17px;margin-bottom:8px}
+#proof #cut{width:auto;height:auto;max-height:calc(94svh - 66px);max-width:88vw;margin:auto}
+#storyStatus{min-height:25px}
+.home-screen .privacy{font-size:11px}
+@media(max-height:710px){#story{gap:4px;padding-block:calc(6px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-bottom))}.deck{--side:min(74vw,38svh)}#story .offer{padding-top:5px}#story .offer h2{font-size:16px}#story .offer div{font-size:11px}#story .story-actions button{min-height:40px;font-size:12px}#storyStatus{font-size:10px}#inspect{padding:4px 14px}#story #copyMention{margin:2px}#pickName{font-size:12px}.home-screen .privacy{font-size:9px}}
