@@ -79,7 +79,10 @@ function geometry(lm, width, height, timestamp) {
     mirroredMetrics['shape'+i]=metrics['shape'+(4-i)];
     mirroredMetrics['shape'+(5+i)]=metrics['shape'+(9-i)];
   }
-  return { pose, metrics, mirroredMetrics, timestamp, width, height, mouthAspect: outerHeight,
+  const fore=p(10), chin=p(152), l=p(234), r=p(454);
+  const crop={x:(l.x+r.x)/2,eyeY:(eyeA.y+eyeB.y)/2,
+    span:Math.max(Math.abs(r.x-l.x)*1.32,eyeWidth*1.78,Math.abs(chin.y-fore.y)*1.12)};
+  return { pose, metrics, mirroredMetrics, timestamp, width, height, crop, mouthAspect: outerHeight,
     quality: clamp(eyeWidth/Math.min(width,height)/.25) };
 }
 
@@ -120,6 +123,10 @@ export function compare(actual, target) {
 }
 
 const layers = new WeakMap();
+export function clearOverlay(ctx) {
+  const layer=layers.get(ctx);
+  if(layer){layer.canvas.width=0;layers.delete(ctx)}
+}
 function layer(ctx) {
   let s=layers.get(ctx);
   if (!s) {

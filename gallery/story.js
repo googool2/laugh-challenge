@@ -1,0 +1,162 @@
+import {paint,DURATION} from './painter.js';
+import {exportStory} from './encode.js';
+
+const $=id=>document.getElementById(id);
+const art=$('cut'),share=$('shareStory'),save=$('saveStory');
+const fa=n=>n.toLocaleString('fa-IR');
+let current=null, seq=0, raf, timer, controller, clip, poster, replayAt=0, messageUntil=0, link;
+function status(s,hold=0){
+  if(hold===0 && performance.now()<messageUntil)return;
+  messageUntil=performance.now()+hold;
+  $('storyStatus').textContent=s;
+}
+function buttons(enabled){
+  share.disabled=save.disabled=!enabled;
+}
+function preview(){
+  cancelAnimationFrame(raf);
+  $('replay').hidden=true;
+  const start=performance.now();
+  function draw(){
+    const t=Math.min(DURATION,(performance.now()-start)/1000);
+    if(!current||$('story').hidden)return;
+    paint(art,t,current);
+    if(t<DURATION && t<4.4)raf=requestAnimationFrame(draw);
+    else{
+      paint(art,DURATION,current);
+      $('replay').hidden=false;
+      if(!clip&&!controller&&!poster)build();
+    }
+  }
+  draw();
+}
+function asImage(){
+  const c=document.createElement('canvas');c.width=720;c.height=1280;
+  paint(c,DURATION,current);
+  return new Promise((ok,no)=>c.toBlob(blob=>{
+    c.width=0;
+    if(!blob){no(new Error('empty'));return}
+    ok(new File([blob],'misswake-smile.jpg',{type:'image/jpeg'}));
+  },'image/jpeg',.94));
+}
+function canSend(file){
+  try{return !!(navigator.share&&navigator.canShare?.({files:[file]}))}catch{return false}
+}
+async function build(){
+  if(!current||controller)return;
+  const key=seq;
+  const abort=new AbortController();controller=abort;
+  const data=current;
+  buttons(false);
+  try{
+    clip=null;
+    const file=await exportStory({
+      paint:(canvas,t)=>paint(canvas,t,data),duration:DURATION,signal:abort.signal,
+      onProgress:f=>{if(key===seq&&!abort.signal.aborted)status('آماده‌سازی ویدئو… '+fa(Math.round(f*100))+'٪')}
+    });
+    if(seq!==key||abort.signal.aborted)return;
+    clip=file;
+    share.textContent='استوری کن';
+    save.textContent='ذخیرهٔ ویدئو';
+    status(canSend(file)?'برای استوری، اینستاگرام رو از منوی اشتراک انتخاب کن.':'ویدئو رو ذخیره کن و از گالری به استوری اضافه کن.');
+    buttons(true);
+  }catch{
+    if(seq!==key||abort.signal.aborted)return;
+    try{
+      const still=await asImage();
+      if(seq!==key||abort.signal.aborted)return;
+      poster=still;
+      share.textContent='اشتراک عکس';
+      save.textContent='ذخیرهٔ عکس';
+      status('ویدئو ساخته نشد. می‌تونی قاب آخر رو ذخیره کنی.',2500);
+      buttons(true);
+    }catch{status('ساخت خروجی ممکن نشد. دوباره پخش کن.',2000)}
+  }finally{if(controller===abort)controller=null}
+}
+function saveFile(file){
+  const a=document.createElement('a');
+  if(link)URL.revokeObjectURL(link);
+  link=URL.createObjectURL(file);
+  a.href=link;
+  a.download=file.name;a.rel='noopener';a.target='_blank';
+  document.body.appendChild(a);a.click();a.remove();
+  clearTimeout(timer);
+  timer=setTimeout(()=>{if(link)URL.revokeObjectURL(link);link=null},60000);
+  status('بعد از ذخیره، از گالری گوشی به استوری اضافه کن.',2400);
+}
+export function stopPreview(){
+  cancelAnimationFrame(raf);
+  controller?.abort();controller=null;
+}
+export function clearStory(){
+  seq++;stopPreview();
+  clearTimeout(timer);
+  if(link)URL.revokeObjectURL(link);
+  link=null;current=null;clip=poster=null;
+  art.width=720;
+  messageUntil=0;status('');buttons(false);
+  $('replay').hidden=true;
+}
+export async function showStory(data,sample=false){
+  stopPreview();
+  const key=++seq;
+  current=data;
+  const demo=data.demo;
+  $('storyLabel').textContent=demo?'نمونهٔ تمرینی':'کلیپ لبخندت';
+  $('discard').hidden=sample;
+  $('discard').textContent=demo?'حذف کلیپ':'حذف عکس‌ها';
+  document.querySelector('#story [data-action=card]').textContent=sample?'شروع بازی ←':'کارنامه ←';
+  $('gift').hidden=demo&&!sample;
+  $('sampleNote').hidden=!demo||sample;
+  $('sampleNote').textContent='برای کلیپ با عکس‌های خودت، «بازی با کلیپ» رو انتخاب کن.';
+  const made=!!(clip||poster);
+  save.textContent=poster?'ذخیرهٔ عکس':'ذخیرهٔ ویدئو';
+  share.textContent=poster?'اشتراک عکس':'استوری کن';
+  buttons(made);
+  messageUntil=0;status(made?(poster?'عکس آماده‌ست.':'کلیپ آماده‌ست.'):'در حال ساخت کلیپ روی همین دستگاه…');
+  await Promise.allSettled([document.fonts.ready,data.logo.decode()]);
+  if(seq!==key||$('story').hidden)return;
+  preview();
+}
+export async function storyAction(action){
+  if(!current)return;
+  const key=seq;
+  if(action==='replay'){
+    if(performance.now()-replayAt<200)return;
+    replayAt=performance.now();
+    preview();return;
+  }
+  if(action==='copy'){
+    const s=$('copyMention').querySelector('span').textContent;
+    try{
+      await navigator.clipboard.writeText(s);
+      if(seq===key)status('نام صفحه کپی شد. موقع استوری، توی برچسب منشن بچسبون.',3500);
+    }catch{
+      if(seq!==key)return;
+      const selection=window.getSelection();
+      selection.removeAllRanges();selection.selectAllChildren($('copyMention').querySelector('span'));
+      status('روی نام صفحه نگه دار و کپی رو بزن.',2500);
+    }
+    return;
+  }
+  const file=clip||poster;
+  if(!file)return;
+  if(action==='save')saveFile(file);
+  if(action==='share'){
+    if(!canSend(file)){
+      status('اشتراک مستقیم اینجا فعال نیست. اول ذخیره کن و بعد استوری بذار.',4000);return;
+    }
+    try{
+      await navigator.share({files:[file]});
+      if(key===seq)status('برای منشن، نام صفحهٔ میسویک رو به استوری اضافه کن.',3000);
+    }catch(e){
+      if(key===seq)status(e?.name==='AbortError'?'اشتراک لغو شد.':'از دکمهٔ ذخیره استفاده کن و از گالری گوشی استوری بذار.',2700);
+    }
+  }
+}
+document.addEventListener('visibilitychange',()=>{
+  if(!current||$('story').hidden)return;
+  if(document.hidden)stopPreview();
+  else if(!clip&&!poster&&!controller){paint(art,DURATION,current);$('replay').hidden=false;build()}
+  else {paint(art,DURATION,current);$('replay').hidden=false}
+});

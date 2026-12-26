@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#101c2b">
   <title>گالری لبخند · میسویک</title>
   <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./story.css">
 </head>
 <body>
   <div class="ambient" aria-hidden="true"></div>
@@ -24,9 +25,22 @@
       <div class="home-copy"><div class="eyebrow"><span></span>۱۰ شاهکار، ۱۰ لبخند<span></span></div><h1 id="homeTitle">گالری <em>لبخند</em></h1><p class="intro">لبخند نقاشی رو با لب‌های خودت بساز.</p></div>
       <div class="game-facts"><div><b>۱۰</b><span>تابلو</span></div><i></i><div><b>۵</b><span>ثانیه برای هر تابلو</span></div><i></i><div><b>۷۰</b><span>امتیاز قبولی</span></div></div>
       <div class="home-actions"><button class="button primary" data-action="start"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 6.5 9.5 4h5L16 6.5h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2h3Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="13" r="3.5" stroke="currentColor" stroke-width="1.7"/></svg>شروع با دوربین<span class="button-arrow">←</span></button><button class="text-button" data-action="demo">تمرین بدون دوربین <span>←</span></button></div>
-      <p class="privacy"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m10 2 6 2.5v4.7c0 3.8-3.1 6.6-6 8.3-2.9-1.7-6-4.5-6-8.3V4.5L10 2Z" stroke="currentColor" stroke-width="1.2"/><path d="m7 9.5 2 2 4-4" stroke="currentColor" stroke-width="1.2"/></svg>تصویرت از گوشی خارج نمی‌شود.</p>
+      <p class="privacy"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m10 2 6 2.5v4.7c0 3.8-3.1 6.6-6 8.3-2.9-1.7-6-4.5-6-8.3V4.5L10 2Z" stroke="currentColor" stroke-width="1.2"/><path d="m7 9.5 2 2 4-4" stroke="currentColor" stroke-width="1.2"/></svg>تصویرت فقط روی دستگاه خودت پردازش می‌شه.</p>
     </section>
 
+    <section class="screen center-screen shoot-choice" id="choice" hidden aria-labelledby="chooseTitle">
+      <img class="small-logo" src="./logo-white.png" alt="میسویک">
+      <div class="triptych" aria-hidden="true"><img src="./art/06.webp" alt=""><img src="./art/01.webp" alt=""><img src="./art/02.webp" alt=""></div>
+      <div><div class="eyebrow"><span></span>یادگاریِ گالری<span></span></div>
+        <h2 id="chooseTitle">از لبخندهات <em>کلیپ بسازیم؟</em></h2></div>
+      <p>با انتخاب «بازی با کلیپ»، آخر هر دور یک عکس از صورتت می‌گیریم. در پایان، هر ۱۰ عکس رو توی یک کلیپ می‌بینی.</p>
+      <p class="private-note">عکس‌ها فقط تا وقتی توی بازی هستی، روی همین دستگاه می‌مونن. ذخیره و اشتراک کلیپ با خودته.</p>
+      <div class="stack-actions">
+        <button class="button primary" data-action="opt-in">بازی با کلیپ<span class="button-arrow">←</span></button>
+        <button class="button secondary" data-action="opt-out">بازی بدون عکس</button>
+        <button class="text-button" data-action="exit">بازگشت</button>
+      </div>
+    </section>
     <section class="screen center-screen" id="prepare" hidden aria-live="polite"><img class="small-logo" src="./logo-white.png" alt="میسویک"><div class="loading-art" aria-hidden="true"><span>☺</span></div><h2>لبخندت را آماده کن</h2><p id="status">در حال آماده‌سازی دوربین…</p><button class="text-button" data-action="exit">بازگشت</button></section>
 
     <section class="screen center-screen" id="error" hidden><img class="small-logo" src="./logo-white.png" alt="میسویک"><div class="error-symbol" aria-hidden="true">!</div><h2>یک لحظه مکث</h2><p id="errorText"></p><div class="stack-actions"><button class="button primary" data-action="start">دوباره امتحان کن <span>←</span></button><button class="button secondary" data-action="demo">تمرین بدون دوربین</button><button class="text-button" data-action="exit">بازگشت</button></div></section>
@@ -49,16 +63,36 @@
       <button class="button primary" id="nextBtn" data-action="next">تابلوی بعدی <span class="button-arrow">←</span></button>
     </section>
 
+    <section class="screen finale" id="story" hidden aria-label="کلیپ گالری لبخندت">
+      <header class="game-header"><button class="text-button" data-action="card">کارنامه <span>←</span></button><span id="storyLabel">۱۰ لبخند تو</span><button class="text-button" data-action="discard" id="discard">حذف عکس‌ها</button></header>
+      <div class="story-stage">
+        <button class="screening" data-action="replay" aria-label="پخش دوبارهٔ کلیپ">
+          <canvas id="cut" width="720" height="1280"></canvas>
+          <span id="replay" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17"><path d="M4 10a8 8 0 1 1 0 5M4 4v6h6"/></svg> پخش دوباره</span>
+        </button>
+      </div>
+      <div class="offer" id="gift">
+        <h2>لبخندت رو استوری کن، <em>هدیه بگیر!</em></h2>
+        <div>میسویک رو با برچسب منشن به استوریت اضافه کن.</div>
+        <button id="copyMention" dir="ltr" data-action="copy" aria-label="کپی نام صفحهٔ میسویک"><span dir="ltr">@misswakeiran</span><svg width="15" height="15" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4c0-1-.8-2-2-2H5C3 2 2 3 2 5v8c0 1.1.9 2 2 2h1"/></svg></button>
+      </div>
+      <div id="sampleNote" hidden>این نمونه با نقاشی‌ها ساخته شده. برای کلیپ خودت، «بازی با کلیپ» رو انتخاب کن.</div>
+      <div class="story-actions">
+        <button class="button primary" id="shareStory" data-action="share">استوری کن</button>
+        <button class="button secondary" id="saveStory" data-action="save">ذخیرهٔ ویدئو</button>
+      </div>
+      <div id="storyStatus" role="status" aria-live="polite"></div>
+    </section>
     <section class="screen finish-screen" id="finish" hidden aria-labelledby="finishTitle">
       <header class="finish-header"><img src="./logo-white.png" alt="میسویک"><span>پایان چالش</span></header>
       <div class="finish-crown" aria-hidden="true">✦</div><div class="eyebrow">۱۰ تابلو، یک لبخند تازه</div><h2 id="finishTitle"><em>کارنامهٔ لبخندت</em></h2>
       <div class="total-score"><b id="total">۸۵</b><span>میانگین امتیازت از ۱۰۰</span></div>
       <p class="pass-copy">توی <b id="passes">۷</b> تابلو از ۱۰ تابلو قبول شدی</p>
       <div id="summary" class="summary" aria-label="نتیجه ده تابلو"></div>
-      <div class="stack-actions"><button class="button primary" data-action="again">یک دور دیگر <span class="button-arrow">←</span></button><button class="text-button" data-action="exit">بازگشت به گالری</button></div>
+      <div class="stack-actions"><button class="button secondary" id="backStory" hidden data-action="story">دیدن کلیپ من</button><button class="button primary" data-action="again">یک دور دیگر <span class="button-arrow">←</span></button><button class="text-button" data-action="exit">بازگشت به گالری</button></div>
     </section>
   </main>
   <div id="demoBadge" hidden>تمرینی</div>
-  <script type="module" src="./game.js"></script>
+  <script type="module" src="./game.js?v=story1"></script>
 </body>
 </html>
