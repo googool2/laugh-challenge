@@ -1,4 +1,4 @@
-import {drawPoster} from './poster.js?v=pick5';
+import {drawPoster} from './poster.js?v=pick6';
 const $=id=>document.getElementById(id),deck=$('deck'),cut=$('cut'),proof=$('proof');
 const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 let data=null,i=0,ticket=0,file=null,link=null,origin=null;

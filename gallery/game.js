@@ -1,5 +1,5 @@
 import {createDetector, compare, overlay, clearOverlay} from './face.js?v=pick5';
-import {showStory,clearStory,storyAction,stopPreview} from './select.js?v=pick5';
+import {showStory,clearStory,storyAction,stopPreview} from './select.js?v=pick6';
 import {audioScreen,countCue,shutter,revealCue} from './sound.js?v=pick5';
 const $=id=>document.getElementById(id);
 const fa=n=>String(n).replace(/[0-9]/g, c=>'۰۱۲۳۴۵۶۷۸۹'[+c]);

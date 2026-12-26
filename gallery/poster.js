@@ -63,30 +63,30 @@ export function drawPoster(canvas, {photo, painting, title = '', score, color = 
 
   const [lw, lh] = size(logo);
   if (lw && lh) {
-    const sw = 282, sh = sw * lh / lw;
-    ctx.drawImage(logo, (W - sw) / 2, 135, sw, sh);
+    const sw = 246, sh = sw * lh / lw;
+    ctx.drawImage(logo, 558, 247, sw, sh);
   }
-  text(ctx, 'با میسویک، چشمات هم می‌خنده!', 540, 231, 43, 900, CREAM, 940);
-  text(ctx, title, 540, 284, 32, 400, GOLD, 840);
+  text(ctx, 'با میسویک، چشمات هم می‌خنده!', 540, 350, 45, 900, CREAM, 940);
+  text(ctx, title, 540, 396, 32, 400, GOLD, 840);
 
   // Original composite above, the user's complete square selfie below.
-  frame(ctx, painting, 252, 320, 576, 768);
-  frame(ctx, photo, 240, 1146, 600, 600);
+  frame(ctx, painting, 300, 424, 480, 640);
+  frame(ctx, photo, 270, 1136, 540, 540);
 
   // A bright museum label lives beside the image; neither face is covered.
   const value = Number.isFinite(score) ? Math.min(100, Math.max(0, Math.round(score))) : null;
   const badgeColor = /^#[0-9a-f]{6}$/i.test(color) ? color : '#b7ef72';
   ctx.fillStyle = badgeColor;
-  roundBox(ctx, 55, 889, 162, 164, 24); ctx.fill();
-  text(ctx, value === null ? '—' : fa(value), 136, 974, 68, 900, '#101e32', 140);
-  text(ctx, 'از ۱۰۰', 136, 1014, 25, 400, '#101e32', 136);
-  text(ctx, 'شباهت لبخند', 136, 1082, 22, 400, GOLD, 170);
+  roundBox(ctx, 87, 870, 162, 164, 24); ctx.fill();
+  text(ctx, value === null ? '—' : fa(value), 168, 955, 68, 900, '#101e32', 140);
+  text(ctx, 'از ۱۰۰', 168, 995, 25, 400, '#101e32', 136);
+  text(ctx, 'شباهت لبخند', 168, 1063, 22, 400, GOLD, 170);
 
   // Small typographic bridge, placed in the gap between the two frames.
-  text(ctx, 'لبخند من', 540, 1127, 24, 400, GOLD, 550);
+  text(ctx, 'لبخند من', 540, 1109, 26, 400, GOLD, 550);
   ctx.save(); ctx.direction = 'ltr'; ctx.textAlign = 'center';
   ctx.font = '400 31px Arial, sans-serif'; ctx.fillStyle = GOLD;
-  ctx.fillText('@misswakeiran', 540, 1810); ctx.restore();
+  ctx.fillText('@misswakeiran', 396, 276); ctx.restore();
   ctx.restore();
   return canvas;
 }
