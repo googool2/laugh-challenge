@@ -1,10 +1,10 @@
 const toggle=document.getElementById('soundToggle');
-let context,master,enabled=true,active=false,screen='home',track=null,storyClock=0,lastCount=5;
+let context,master,enabled=true,active=false,screen='home',track=null,lastCount=5;
 const cache=new Map();
 export function soundOn(){return enabled}
 async function load(key){
   if(!cache.has(key)){
-    const file=key==='story'?'story.aac':'gallery.mp3';
+    const file='gallery.mp3';
     const result=fetch(new URL('./sound/'+file,import.meta.url)).then(r=>{
       if(!r.ok)throw Error('audio');
       return r.arrayBuffer();
@@ -34,7 +34,7 @@ async function play(key){
     ticket.node=node;ticket.level=level;node.buffer=audio;
     node.loop=key==='bg';node.connect(level).connect(master);
     level.gain.value=key==='bg'?.40:.92;
-    const offset=key==='story'?(performance.now()-storyClock)/1000:0;
+    const offset=0;
     if(offset>=audio.duration){stop();return}
     node.start(0,Math.max(0,offset));
   }catch{if(track===ticket)track=null}
@@ -49,8 +49,6 @@ export function audioScreen(name){
   if(name==='home'){stop();return}
   sync();
 }
-export function storyBeat(){storyClock=performance.now();stop();sync()}
-export function stopBeat(){storyClock=0;if(track?.key==='story')stop()}
 function unlock(){
   if(!enabled)return;
   try{
@@ -98,7 +96,7 @@ document.addEventListener('click',e=>{
   const action=e.target.closest('[data-action]')?.dataset.action;
   if(!action)return;
   unlock();
-  if(['start','next','again','demo','card'].includes(action))tap(590,280,85,.087);
+  if(['start','next','again','card'].includes(action))tap(590,280,85,.087);
 },true);
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){stop();context?.suspend().catch(()=>{})}

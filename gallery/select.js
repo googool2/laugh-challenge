@@ -1,7 +1,7 @@
 import {drawPoster} from './poster.js?v=pick6';
 const $=id=>document.getElementById(id),deck=$('deck'),cut=$('cut'),proof=$('proof');
 const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
-let data=null,i=0,ticket=0,file=null,link=null,origin=null;
+let retry=false, data=null,i=0,ticket=0,file=null,link=null,origin=null;
 const color=n=>n>=90?'#ffcf68':n>=70?'#68e6bd':n>=50?'#91caff':'#f5afb7';
 const status=t=>$('storyStatus').textContent=t;
 function lock(value){$('shareStory').disabled=$('saveStory').disabled=value}
@@ -49,17 +49,29 @@ function pick(n){
   $('pickName').textContent=art.title+'  ·  '+fa(i+1)+' از ۱۰';
   $('pickName').setAttribute('aria-live','polite');
   const key=++ticket;
+  retry=false;$('inspect').textContent='پیش‌نمایش استوری';
   release();lock(true);status('ورق بزن یا روی عکس بزن تا استوری رو ببینی.');
   const selected={photo:shots[i],painting:paintings[i],pose:art.pose,title:art.title,score,color:color(score),logo,round:i+1};
+  const failed=()=>{
+    if(key!==ticket)return;
+    retry=true;
+    $('inspect').textContent='ساخت دوبارهٔ عکس';
+    status('عکس آماده نشد. دوباره امتحان کن.');
+    lock(true);
+  };
   const render=()=>{
     if(key!==ticket)return;
-    drawPoster(cut,selected);
-    cut.toBlob(blob=>{
-      if(key!==ticket)return;
-      if(!blob){status('دوباره روی عکس بزن.');return}
-      file=new File([blob],'Misswake-'+(i+1)+'.jpg',{type:'image/jpeg'});
-      lock(false);
-    },'image/jpeg',.95);
+    try{
+      drawPoster(cut,selected);
+      cut.toBlob(blob=>{
+        if(key!==ticket)return;
+        if(!blob?.size)return failed();
+        try{
+          file=new File([blob],'Misswake-'+selected.round+'.jpg',{type:'image/jpeg'});
+          lock(false);
+        }catch{failed()}
+      },'image/jpeg',.95);
+    }catch{failed()}
   };
   if(logo.naturalWidth&&document.fonts.status==='loaded')render();
   else Promise.allSettled([document.fonts.ready,logo.decode()]).then(render);
@@ -80,7 +92,10 @@ export async function storyAction(action){
   if(!data)return;
   if(action==='prev'||action==='nextPhoto')pick(i+(action==='prev'?-1:1));
   if(action.startsWith('jump'))pick(Number(action.slice(4)));
-  if(action==='inspect'){if(!proof.open)proof.showModal()}
+  if(action==='inspect'){
+    if(retry){pick(i);return}
+    if(!proof.open)proof.showModal();
+  }
   if(action==='closeProof')proof.close();
   if(action==='copy'){
     const el=$('copyMention').querySelector('span');

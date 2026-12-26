@@ -44,7 +44,7 @@
 
     <section class="screen center-screen" id="prepare" hidden aria-live="polite"><img class="small-logo" src="./logo-white.png?v=pick5" alt="میسویک"><div class="loading-art" aria-hidden="true"><span data-icon="smile"></span></div><h2>لبخندت رو آماده کن</h2><p id="status">در حال آماده‌سازی دوربین…</p><button class="text-button" data-action="exit">بازگشت</button></section>
 
-    <section class="screen center-screen" id="error" hidden><img class="small-logo" src="./logo-white.png?v=pick5" alt="میسویک"><div class="error-symbol" data-icon="circle-alert" aria-hidden="true"></div><h2>یه لحظه صبر کن</h2><p id="errorText"></p><div class="stack-actions"><button class="button primary" data-action="start">دوباره امتحان کن <span>←</span></button><button class="button secondary" data-action="demo">تمرین بدون دوربین</button><button class="text-button" data-action="exit">بازگشت</button></div></section>
+    <section class="screen center-screen" id="error" hidden><img class="small-logo" src="./logo-white.png?v=pick5" alt="میسویک"><div class="error-symbol" data-icon="circle-alert" aria-hidden="true"></div><h2>یه لحظه صبر کن</h2><p id="errorText"></p><div class="stack-actions"><button class="button primary" data-action="start">دوباره امتحان کن <span>←</span></button><button class="text-button" data-action="exit">بازگشت</button></div></section>
 
     <section class="screen play-screen" id="play" hidden aria-label="چالش لبخند">
       <header class="game-header"><button class="icon-button" data-action="exit" aria-label="خروج از بازی"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button><div class="round-label">تابلوی <b id="roundNo">۱</b><span>از ۱۰</span></div><img src="./logo-white.png?v=pick5" alt="میسویک"></header>
@@ -53,7 +53,6 @@
       <div class="painting-stage"><div class="frame painting-frame"><canvas id="painting" width="600" height="800" aria-label="تابلو با لبخند تو"></canvas></div><span class="stage-mark" data-icon="sparkles" aria-hidden="true"></span></div>
       <div class="expression-guide"><div class="clue-copy"><span class="tiny-label">هدف این دور</span><b>مثل این بخند</b></div><div class="clue-frame"><canvas id="clue" width="288" height="120" aria-label="لبخند هدف"></canvas></div><div class="camera-ring"><video id="camera" muted autoplay playsinline aria-label="تصویر زنده تو"></video><span></span></div></div>
       <p id="prompt" class="prompt" aria-live="polite">لبخندت رو شبیه تابلو کن</p>
-      <div id="practice" class="practice" hidden><label for="slider">از لبخند بسته تا خندهٔ باز</label><input id="slider" type="range" min="0" max="100" value="50" aria-label="حالت لبخند"></div>
     </section>
 
     <section class="screen reveal-screen" id="reveal" hidden aria-labelledby="artTitle">
@@ -91,9 +90,8 @@
       <div class="stack-actions"><button class="button secondary" id="backStory" hidden data-action="story">انتخاب عکس استوری</button><button class="button primary" data-action="again">یه دور دیگه <span class="button-arrow" data-icon="arrow-left" aria-hidden="true"></span></button><button class="text-button" data-action="exit">بازگشت به گالری</button></div>
     </section>
   </main>
-  <div id="demoBadge" hidden>تمرینی</div>
   <button id="soundToggle" type="button" aria-pressed="true" aria-label="قطع صدا" title="قطع یا پخش صدا"><span class="sound-on" data-icon="volume-2" aria-hidden="true"></span><span class="sound-off" data-icon="volume-x" aria-hidden="true"></span></button>
   <script type="module" src="./icons.js?v=pick5"></script>
-  <script type="module" src="./game.js?v=pick6"></script>
+  <script type="module" src="./game.js?v=fix7"></script>
 </body>
 </html>
