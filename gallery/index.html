@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><link rel="icon" href="./art/01.webp" type="image/webp">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101c2b">
+  <title>گالری لبخند · میسویک</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <main>
+    <section class="screen home-screen" id="home" aria-labelledby="homeTitle">
+      <header class="brand"><img src="./logo-white.png" alt="میسویک"><span class="brand-rule"></span><span>چالش هنر لبخند</span></header>
+      <div class="hero-art" aria-hidden="true">
+        <span class="orbit orbit-one"></span><span class="orbit orbit-two"></span>
+        <div class="frame hero-left"><img src="./art/02.webp" alt=""></div>
+        <div class="frame hero-right"><img src="./art/06.webp" alt=""></div>
+        <div class="frame hero-center"><img src="./art/01.webp" alt=""></div>
+        <span class="art-spark spark-one">✦</span><span class="art-spark spark-two">✧</span>
+        <span class="art-tag">نوبت توئه!</span>
+      </div>
+      <div class="home-copy"><div class="eyebrow"><span></span>۱۰ شاهکار، ۱۰ لبخند<span></span></div><h1 id="homeTitle">گالری <em>لبخند</em></h1><p class="intro">لبخند نقاشی رو با لب‌های خودت بساز.</p></div>
+      <div class="game-facts"><div><b>۱۰</b><span>تابلو</span></div><i></i><div><b>۵</b><span>ثانیه برای هر تابلو</span></div><i></i><div><b>۷۰</b><span>امتیاز قبولی</span></div></div>
+      <div class="home-actions"><button class="button primary" data-action="start"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M8 6.5 9.5 4h5L16 6.5h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-10a2 2 0 0 1 2-2h3Z" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="13" r="3.5" stroke="currentColor" stroke-width="1.7"/></svg>شروع با دوربین<span class="button-arrow">←</span></button><button class="text-button" data-action="demo">تمرین بدون دوربین <span>←</span></button></div>
+      <p class="privacy"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m10 2 6 2.5v4.7c0 3.8-3.1 6.6-6 8.3-2.9-1.7-6-4.5-6-8.3V4.5L10 2Z" stroke="currentColor" stroke-width="1.2"/><path d="m7 9.5 2 2 4-4" stroke="currentColor" stroke-width="1.2"/></svg>تصویرت از گوشی خارج نمی‌شود.</p>
+    </section>
+
+    <section class="screen center-screen" id="prepare" hidden aria-live="polite"><img class="small-logo" src="./logo-white.png" alt="میسویک"><div class="loading-art" aria-hidden="true"><span>☺</span></div><h2>لبخندت را آماده کن</h2><p id="status">در حال آماده‌سازی دوربین…</p><button class="text-button" data-action="exit">بازگشت</button></section>
+
+    <section class="screen center-screen" id="error" hidden><img class="small-logo" src="./logo-white.png" alt="میسویک"><div class="error-symbol" aria-hidden="true">!</div><h2>یک لحظه مکث</h2><p id="errorText"></p><div class="stack-actions"><button class="button primary" data-action="start">دوباره امتحان کن <span>←</span></button><button class="button secondary" data-action="demo">تمرین بدون دوربین</button><button class="text-button" data-action="exit">بازگشت</button></div></section>
+
+    <section class="screen play-screen" id="play" hidden aria-label="چالش لبخند">
+      <header class="game-header"><button class="icon-button" data-action="exit" aria-label="خروج از بازی"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button><div class="round-label">تابلوی <b id="roundNo">۱</b><span>از ۱۰</span></div><img src="./logo-white.png" alt="میسویک"></header>
+      <div class="play-heading"><h2 id="artName">مونالیزا</h2><div class="timer-wrap"><span>ثانیه</span><b id="timer">۵</b></div></div>
+      <div class="time-track" aria-hidden="true"><div id="timeBar"></div></div>
+      <div class="painting-stage"><div class="frame painting-frame"><canvas id="painting" width="600" height="800" aria-label="تابلو با لبخند تو"></canvas></div><span class="stage-mark" aria-hidden="true">✦</span></div>
+      <div class="expression-guide"><div class="clue-copy"><span class="tiny-label">هدف این دور</span><b>مثل این بخند</b></div><div class="clue-frame"><canvas id="clue" width="288" height="120" aria-label="لبخند هدف"></canvas></div><div class="camera-ring"><video id="camera" muted autoplay playsinline aria-label="تصویر زنده تو"></video><span></span></div></div>
+      <p id="prompt" class="prompt" aria-live="polite">لبخندت را شبیه تابلو کن</p>
+      <div id="practice" class="practice" hidden><label for="slider">از لبخند بسته تا خندهٔ باز</label><input id="slider" type="range" min="0" max="100" value="50" aria-label="حالت لبخند"></div>
+    </section>
+
+    <section class="screen reveal-screen" id="reveal" hidden aria-labelledby="artTitle">
+      <header class="game-header"><button class="icon-button" data-action="exit" aria-label="خروج از بازی"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></button><span class="eyebrow">لحظهٔ مقایسه</span><img src="./logo-white.png" alt="میسویک"></header>
+      <h2 id="artTitle">مونالیزا</h2>
+      <div class="comparison"><figure><div class="frame"><canvas id="frozen" width="600" height="800" aria-label="تابلو با لبخند تو"></canvas></div><figcaption><span class="caption-dot"></span>لبخند تو</figcaption></figure><figure><div class="frame"><img id="target" alt="تابلوی اصلی"></div><figcaption>لبخند تابلو</figcaption></figure></div>
+      <div class="mouth-match"><canvas id="lipYou" width="360" height="150"></canvas><canvas id="lipGoal" width="360" height="150"></canvas></div><div class="score-block"><div class="score-number"><b id="score">۸۵</b><span>از ۱۰۰</span></div><div class="score-copy"><h3 id="verdict">چه لبخندی!</h3><p id="tip">یک قدم نزدیک‌تر به شاهکار.</p></div></div>
+      <button class="button primary" id="nextBtn" data-action="next">تابلوی بعدی <span class="button-arrow">←</span></button>
+    </section>
+
+    <section class="screen finish-screen" id="finish" hidden aria-labelledby="finishTitle">
+      <header class="finish-header"><img src="./logo-white.png" alt="میسویک"><span>پایان چالش</span></header>
+      <div class="finish-crown" aria-hidden="true">✦</div><div class="eyebrow">۱۰ تابلو، یک لبخند تازه</div><h2 id="finishTitle"><em>کارنامهٔ لبخندت</em></h2>
+      <div class="total-score"><b id="total">۸۵</b><span>میانگین امتیازت از ۱۰۰</span></div>
+      <p class="pass-copy">توی <b id="passes">۷</b> تابلو از ۱۰ تابلو قبول شدی</p>
+      <div id="summary" class="summary" aria-label="نتیجه ده تابلو"></div>
+      <div class="stack-actions"><button class="button primary" data-action="again">یک دور دیگر <span class="button-arrow">←</span></button><button class="text-button" data-action="exit">بازگشت به گالری</button></div>
+    </section>
+  </main>
+  <div id="demoBadge" hidden>تمرینی</div>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
