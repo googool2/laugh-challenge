@@ -111,13 +111,13 @@ export function compare(actual, target) {
   const openDelta = target.openness-actual.openness, liftDelta = target.cornerLift-actual.cornerLift;
   // A resting mouth must not pass a conspicuous smile, even with similar lip anatomy.
   if ((target.smile>.45 && actual.smile<.20) || (target.openness>.22 && actual.openness<.06)) score=Math.min(score,49);
-  let hint = 'همین فرم رو نگه دار';
+  let hint = 'همین‌جوری خوبه!';
   if (score<90) {
     if (Math.abs(openDelta)/.28 >= Math.abs(liftDelta)/.11 && Math.abs(openDelta)>.035)
-      hint = openDelta>0 ? 'دهنت رو کمی بیشتر باز کن' : 'دهنت رو کمی جمع‌تر کن';
-    else if (Math.abs(liftDelta)>.02) hint=liftDelta>0 ? 'گوشه‌های لبت رو بالاتر ببر' : 'لبخندت رو کمی آروم‌تر کن';
-    else if (Math.abs(target.asymmetry-actual.asymmetry)>.05) hint='کجی لبخندت رو شبیه تابلو کن';
-    else hint=target.smile>actual.smile ? 'لبخندت رو کمی پهن‌تر کن' : 'لبخندت رو کمی جمع‌تر کن';
+      hint = openDelta>0 ? 'یه کم بیشتر دهنت رو باز کن' : 'لب‌هات رو یه کم به هم نزدیک کن';
+    else if (Math.abs(liftDelta)>.02) hint=liftDelta>0 ? 'گوشه‌های لبت رو بالاتر ببر' : 'یه لبخند کوچیک‌تر بزن';
+    else if (Math.abs(target.asymmetry-actual.asymmetry)>.05) hint='یه گوشهٔ لبت رو بالاتر ببر';
+    else hint=target.smile>actual.smile ? 'یه کم پهن‌تر بخند' : 'لبخندت رو کوچیک‌تر کن';
   }
   return { score: clamp(score,0,100), hint };
 }

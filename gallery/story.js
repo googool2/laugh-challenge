@@ -1,5 +1,6 @@
-import {paint,DURATION} from './painter.js';
-import {exportStory} from './encode.js';
+import {paint,DURATION} from './painter.js?v=gallery3';
+import {exportStory} from './encode.js?v=gallery3';
+import {storyBeat,stopBeat,soundOn} from './sound.js?v=gallery3';
 
 const $=id=>document.getElementById(id);
 const art=$('cut'),share=$('shareStory'),save=$('saveStory');
@@ -14,6 +15,8 @@ function buttons(enabled){
   share.disabled=save.disabled=!enabled;
 }
 function preview(){
+  storyBeat();
+  $('replay').lastChild.textContent=current?.sample&&soundOn()?' پخش با صدا':' پخش دوباره';
   cancelAnimationFrame(raf);
   $('replay').hidden=true;
   const start=performance.now();
@@ -51,14 +54,14 @@ async function build(){
   try{
     clip=null;
     const file=await exportStory({
-      paint:(canvas,t)=>paint(canvas,t,data),duration:DURATION,signal:abort.signal,
+      paint:(canvas,t)=>paint(canvas,t,data),duration:DURATION,signal:abort.signal,sound:soundOn(),
       onProgress:f=>{if(key===seq&&!abort.signal.aborted)status('آماده‌سازی ویدئو… '+fa(Math.round(f*100))+'٪')}
     });
     if(seq!==key||abort.signal.aborted)return;
     clip=file;
     share.textContent='استوری کن';
     save.textContent='ذخیرهٔ ویدئو';
-    status(canSend(file)?'برای استوری، اینستاگرام رو از منوی اشتراک انتخاب کن.':'ویدئو رو ذخیره کن و از گالری به استوری اضافه کن.');
+    status(data.sample?'برای امتحان کردن بازی، «شروع بازی» رو بزن.':canSend(file)?'اینستاگرام رو انتخاب کن و میسویک رو منشن کن.':'ویدئو رو ذخیره کن و از گالری به استوری اضافه کن.');
     buttons(true);
   }catch{
     if(seq!==key||abort.signal.aborted)return;
@@ -85,6 +88,7 @@ function saveFile(file){
   status('بعد از ذخیره، از گالری گوشی به استوری اضافه کن.',2400);
 }
 export function stopPreview(){
+  stopBeat();
   cancelAnimationFrame(raf);
   controller?.abort();controller=null;
 }
@@ -102,7 +106,8 @@ export async function showStory(data,sample=false){
   const key=++seq;
   current=data;
   const demo=data.demo;
-  $('storyLabel').textContent=demo?'نمونهٔ تمرینی':'کلیپ لبخندت';
+  $('storyLabel').textContent=sample?'نمونهٔ کلیپ':demo?'کلیپ تمرینی':'کلیپ لبخندت';
+  $('replay').lastChild.textContent=sample&&soundOn()?' پخش با صدا':' پخش دوباره';
   $('discard').hidden=sample;
   $('discard').textContent=demo?'حذف کلیپ':'حذف عکس‌ها';
   document.querySelector('#story [data-action=card]').textContent=sample?'شروع بازی ←':'کارنامه ←';
@@ -113,8 +118,8 @@ export async function showStory(data,sample=false){
   save.textContent=poster?'ذخیرهٔ عکس':'ذخیرهٔ ویدئو';
   share.textContent=poster?'اشتراک عکس':'استوری کن';
   buttons(made);
-  messageUntil=0;status(made?(poster?'عکس آماده‌ست.':'کلیپ آماده‌ست.'):'در حال ساخت کلیپ روی همین دستگاه…');
-  await Promise.allSettled([document.fonts.ready,data.logo.decode()]);
+  messageUntil=0;status(made?(poster?'عکس آماده‌ست.':'کلیپ آماده‌ست.'):'داریم کلیپت رو می‌سازیم…');
+  await Promise.allSettled([document.fonts.ready,document.fonts.load('900 42px Morabba'),document.fonts.load('400 28px Morabba'),data.logo.decode()]);
   if(seq!==key||$('story').hidden)return;
   preview();
 }
@@ -130,7 +135,7 @@ export async function storyAction(action){
     const s=$('copyMention').querySelector('span').textContent;
     try{
       await navigator.clipboard.writeText(s);
-      if(seq===key)status('نام صفحه کپی شد. موقع استوری، توی برچسب منشن بچسبون.',3500);
+      if(seq===key)status('کپی شد! توی استوری، اسم رو توی برچسب منشن بچسبون.',3500);
     }catch{
       if(seq!==key)return;
       const selection=window.getSelection();
@@ -148,12 +153,21 @@ export async function storyAction(action){
     }
     try{
       await navigator.share({files:[file]});
-      if(key===seq)status('برای منشن، نام صفحهٔ میسویک رو به استوری اضافه کن.',3000);
+      if(key===seq)status('یادت نره میسویک رو توی استوری منشن کنی.',3000);
     }catch(e){
       if(key===seq)status(e?.name==='AbortError'?'اشتراک لغو شد.':'از دکمهٔ ذخیره استفاده کن و از گالری گوشی استوری بذار.',2700);
     }
   }
 }
+document.addEventListener('gallery:sound',()=>{
+  if(!current)return;
+  controller?.abort();controller=null;
+  clip=poster=null;buttons(false);
+  if($('story').hidden)return;
+  messageUntil=0;
+  status(soundOn()?'کلیپ با صدا ذخیره می‌شه.':'کلیپ بی‌صدا ذخیره می‌شه.',1300);
+  preview();
+});
 document.addEventListener('visibilitychange',()=>{
   if(!current||$('story').hidden)return;
   if(document.hidden)stopPreview();

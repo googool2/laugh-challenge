@@ -1,9 +1,10 @@
-import {createDetector, compare, overlay, clearOverlay} from './face.js?v=story1';
-import {showStory,clearStory,storyAction,stopPreview} from './story.js';
+import {createDetector, compare, overlay, clearOverlay} from './face.js?v=gallery3';
+import {showStory,clearStory,storyAction,stopPreview} from './story.js?v=gallery3';
+import {audioScreen,countCue,shutter,revealCue} from './sound.js?v=gallery3';
 const $=id=>document.getElementById(id);
 const fa=n=>String(n).replace(/[0-9]/g, c=>'۰۱۲۳۴۵۶۷۸۹'[+c]);
 const SECONDS=5, PASS=70;
-const titles=['مونالیزا','دختر با گوشوارهٔ مروارید','مردی با عمامهٔ قرمز','بانوی قاقم','شوالیهٔ خندان','خودنگارهٔ ون‌گوگ','دختر شیردوش','جوان با سبد میوه','بانوی طلایی','جیغ'];
+const titles=['مونالیزا','دختر با گوشوارهٔ مروارید','مردی با عمامهٔ قرمز','بانوی قاقم','شوالیهٔ خندان','خودنگارهٔ ون‌گوگ','دختر شیردوش','جوان با سبد میوه','بانوی طلایی','جیغ','مرد آبی‌پوش','مرد رنسانس','بانوی بادبزن‌به‌دست','بانوی کلاه‌قرمز','بانوی سالخورده','دختر تاب‌سوار'];
 const video=$('camera'),board=$('painting'),ctx=board.getContext('2d',{alpha:false});
 let stage='home', index=0, practice=false, scores=[], gallery, sourceList, seq=0, running=0;
 let stream, detector, ready, videoReady, clock, lost, lastTick, lastGood, lastVideo, stableStart, sampled, pausedAt;
@@ -43,10 +44,10 @@ function choose(){
 }
 const text=(id,value)=>{const el=$(id);if(el.textContent!==value)el.textContent=value};
 function show(id) {
-  stage=id;
+  stage=id;audioScreen(id);
   for(const s of document.querySelectorAll('.screen'))s.hidden=s.id!==id;
   $('demoBadge').hidden=!practice||!['play','reveal','finish'].includes(id);
-  document.body.dataset.stage=id;
+  document.body.dataset.stage=id;audioScreen(id);
   $(id).scrollTop=0;window.scrollTo(0,0);
 }
 function stopMedia(){
@@ -68,17 +69,35 @@ function failure(message){
   ++seq;stopMedia();clearPrivate();discardShots();text('errorText',message);show('error');
 }
 async function loadArt(){
-  const r=await fetch('./art/poses.json');
+  const r=await fetch('./art/pool.json?v=gallery3');
   if(!r.ok)throw Error('art');
   const data=await r.json();
-  if(data.length!==10)throw Error('art');
-  const a=await Promise.all(data.map(async (d,i)=>{
+  if(data.length!==titles.length||data.some(d=>!d?.pose||!d.metrics))throw Error('art');
+  return data.map((d,i)=>({...d,id:i,title:titles[i]}));
+}
+function shuffled(list){
+  const copy=list.slice();
+  for(let n=copy.length-1;n>0;n--){
+    const k=Math.floor(Math.random()*(n+1));
+    [copy[n],copy[k]]=[copy[k],copy[n]];
+  }
+  return copy;
+}
+async function deal(key){
+  const pool=await warmup();
+  if(key!==seq)return;
+  const previous=new Set(gallery?.map(a=>a.id));
+  const fresh=shuffled(pool.filter(a=>!previous.has(a.id)));
+  const other=shuffled(pool.filter(a=>previous.has(a.id)));
+  const pick=shuffled([...fresh,...other].slice(0,10));
+  const loaded=await Promise.all(pick.map(async a=>{
     const img=new Image();
-    img.src='./art/'+String(i+1).padStart(2,'0')+'.webp';await img.decode();
-    return {...d,img,title:titles[i]};
+    img.src='./art/'+String(a.id+1).padStart(2,'0')+'.webp';
+    await img.decode();return {...a,img};
   }));
-  gallery=a;
-  sourceList=a.slice().sort((x,y)=>x.level-y.level);
+  if(key!==seq)return;
+  gallery=loaded;
+  sourceList=loaded.slice().sort((x,y)=>x.level-y.level);
 }
 function warmup(){
   if(!ready)ready=loadArt().catch(e=>{ready=null;throw e;});
@@ -96,7 +115,7 @@ function errorFor(err){
 }
 async function start(demo,allow=false){
   const key=++seq;stopMedia();clearPrivate();discardShots();withPhotos=allow&&!demo;
-  practice=demo;index=0;scores=[];show('prepare');text('status',demo?'داریم تابلوها رو می‌چینیم…':'اجازهٔ دوربین رو بده تا شروع کنیم.');
+  practice=demo;index=0;scores=[];show('prepare');text('status',demo?'داریم ۱۰ تا تابلو انتخاب می‌کنیم…':'برای شروع، اجازهٔ دوربین رو بده.');
   try{
     if(!demo){
       if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia)throw Error('camera');
@@ -106,7 +125,7 @@ async function start(demo,allow=false){
       if(key!==seq){s.getTracks().forEach(t=>t.stop());return}
       stream=s;video.srcObject=s;video.muted=true;
       for(const track of s.getVideoTracks())track.addEventListener('ended',()=>{if(key===seq&&stream===s)failure('ارتباط با دوربین قطع شد. دوباره امتحان کن.')});
-      text('status','داریم دوربین و تشخیص لبخند رو آماده می‌کنیم…');
+      text('status','دوربین روشن شد. یه لحظه صبر کن…');
       videoReady=video.play().catch(()=>{});
       const pending=createDetector('VIDEO');
       pending.then(d=>{if(key!==seq)d.close()},()=>{});
@@ -114,7 +133,7 @@ async function start(demo,allow=false){
       if(key!==seq){d.close();return}
       detector=d;
     }
-    await timeout(warmup().catch(()=>{throw Error('art')}),30000,'art');
+    await timeout(deal(key).catch(()=>{throw Error('art')}),30000,'art');
     if(key!==seq)return;
     round();
   }catch(e){if(key===seq)failure(errorFor(e))}
@@ -130,7 +149,9 @@ function drawLips(c,img,p) {
   g.save();g.translate(c.width/2,c.height/2);g.rotate(-p.angle);g.scale(z,z);g.drawImage(img,-p.x*iw,-p.y*ih);g.restore();
 }
 function updateBar(left){
-  text('timer',fa(Math.max(0,Math.ceil(left/1000))));
+  const remaining=Math.max(0,Math.ceil(left/1000));
+  countCue(remaining);
+  text('timer',fa(remaining));
   $('timeBar').style.transform='scaleX('+Math.min(1,Math.max(0,left/(SECONDS*1000)))+')';
   $('play').classList.toggle('urgent',left<1750);
 }
@@ -152,7 +173,7 @@ function round(){
   show('play');$('practice').hidden=!practice;video.hidden=practice;video.parentElement.hidden=practice;
   if(!practice){stream.getVideoTracks().forEach(t=>t.enabled=true);video.play().catch(()=>{})}
   text('artName',a.title);text('roundNo',fa(index+1));
-  text('prompt',practice?'با نوار، شبیه‌ترین لبخند رو پیدا کن.':'صورتت رو روبه‌روی دوربین بگیر.');
+  text('prompt',practice?'نوار رو بکش تا لبخندها شبیه هم بشن.':'روبه‌روی دوربین وایسا.');
   slider.value=(index*47+17)%101;
   board.width=Math.min(a.img.naturalWidth,900);
   board.height=Math.round(board.width*a.img.naturalHeight/a.img.naturalWidth);
@@ -197,6 +218,7 @@ function drawCamera(a,now){
   if(withPhotos)frameCrop=d.crop;
   return true;
 }
+const clues=['بیا جلو ببینمت!','یه کم سرت رو بیار وسط کادر.','لبخندت کجا رفت؟','یه کم بیا سمت نور.','دوربین رو هم‌قد چشمات بگیر.'];
 function tick(t){
   if(stage!=='play'||document.hidden)return;
   const a=gallery[index];
@@ -207,14 +229,19 @@ function tick(t){
       if(!lost)lost=t;
       stableStart=0;
       if(t-lost>240)background(a,true);
-      if(t-lost>12500){failure('صورتت رو پیدا نکردیم. روبه‌روی نور قرار بگیر و کمی به دوربین نزدیک‌تر شو.');return}
-      text('prompt',clock?'زمان متوقفه، صورتت رو برگردون توی کادر.':'صورتت رو وسط کادر بگیر.');
+      if(t-lost>30000){failure('هنوز نمی‌بینمت. بیا رو به نور و یه بار دیگه امتحان کن.');return}
+      if(t-lost>260){
+        const i=Math.floor((t-lost)/2350);
+        const line=clock&&i===0?'صبر می‌کنم، برگرد توی کادر!':clues[(index+i)%clues.length];
+        text('prompt',line);
+        $('play').classList.add('seeking');
+      }
     }else{
-      const wasLost=lost;lost=0;
+      const wasLost=lost;lost=0;$('play').classList.remove('seeking');
       if(!stableStart)stableStart=t;
       if(practice||t-stableStart>=450){
         if(!wasLost)clock+=dt;
-        if(!practice)text('prompt',clock>=3500?'همین‌طور نگه دار…':'لبخند نمونه رو بساز!');
+        if(!practice)text('prompt',clock>=3500?'همین‌جوری بمون!':'مثل تابلو بخند!');
       }else if(!practice)text('prompt','آماده‌ای؟');
       updateBar(SECONDS*1000-clock);
       if(clock>=SECONDS*1000&&lastGood){freeze(a);return}
@@ -223,7 +250,7 @@ function tick(t){
   }catch(e){failure(errorFor(e))}
 }
 function freeze(a){
-  stage='freeze';cancelAnimationFrame(running);
+  shutter();stage='freeze';cancelAnimationFrame(running);
   const result=compare(lastGood,a.metrics),score=Math.min(100,Math.max(0,Math.round(result.score)));
   if(!Number.isFinite(score))throw Error('score');
   const f=$('frozen');f.width=board.width;f.height=board.height;
@@ -236,13 +263,13 @@ function freeze(a){
   text('artTitle',a.title);text('score',fa(score));
   const pass=score>=PASS;
   $('reveal').classList.toggle('passed',pass);
-  text('verdict',pass?'قبول شدی!':'این یکی قبول نشد');
-  text('tip',score>94?'چه شباهتی!':result.hint||'به فرم لب‌ها دقت کن.');
+  text('verdict',score>=90?'مو نمی‌زنه!':pass?'قبول شدی!':score>=60?'یه کم مونده بود!':'این یکی سخت بود!');
+  text('tip',score>=90?'انگار مدل نقاش خودت بودی!':result.hint||'یه بار دیگه امتحان کن.');
   text('nextBtn',index===9?(withPhotos?'کلیپم رو ببینم':'نتیجهٔ نهایی'):'تابلوی بعدی');
   if(index===9)stopMedia();
   else if(!practice){video.pause();stream.getVideoTracks().forEach(t=>t.enabled=false)}
   const key=seq;
-  setTimeout(()=>{if(key===seq&&stage==='freeze')show('reveal')},360);
+  setTimeout(()=>{if(key===seq&&stage==='freeze'){show('reveal');revealCue(pass)}},360);
 }
 function finish(){
   stopMedia();clearPrivate();
@@ -260,9 +287,9 @@ function finish(){
 }
 async function sample(){
   const key=++seq;stopMedia();clearPrivate();discardShots();
-  practice=true;previewOnly=true;show('prepare');text('status','داریم نمونهٔ پایان بازی رو آماده می‌کنیم…');
+  practice=true;previewOnly=true;show('prepare');text('status','چند لحظه تا نمایش کلیپ…');
   try{
-    await warmup();
+    await deal(key);
     if(key!==seq)return;
     for(const i of gallery.keys()){
       const a=gallery[(i+1)%gallery.length];

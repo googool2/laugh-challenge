@@ -10,7 +10,7 @@ const H = 1280;
 const INK = '#101e32';
 const CREAM = '#fff6e6';
 const GOLD = '#d9bf85';
-const FONT = 'Vazirmatn, sans-serif';
+const FONT = 'Morabba, Tahoma, sans-serif';
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const progress = (t, a, b) => clamp((t - a) / (b - a));
 const ease = p => p * p * (3 - 2 * p);
@@ -34,7 +34,7 @@ function box(ctx, x, y, w, h, r = 0) {
 
 function type(ctx, text, x, y, size, weight = 600, color = CREAM, maxWidth) {
   ctx.save();
-  ctx.font = `${weight} ${size}px ${FONT}`;
+  ctx.font = `${weight>=600?900:400} ${size}px ${FONT}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.direction = 'rtl';
@@ -42,7 +42,7 @@ function type(ctx, text, x, y, size, weight = 600, color = CREAM, maxWidth) {
   // Fit whole joined Persian words; never animate individual letters.
   if (maxWidth && ctx.measureText(text).width > maxWidth) {
     size *= maxWidth / ctx.measureText(text).width;
-    ctx.font = `${weight} ${size}px ${FONT}`;
+    ctx.font = `${weight>=600?900:400} ${size}px ${FONT}`;
   }
   ctx.fillText(text, x, y);
   ctx.restore();
@@ -50,7 +50,7 @@ function type(ctx, text, x, y, size, weight = 600, color = CREAM, maxWidth) {
 
 function titleLines(ctx, text, x, y, width) {
   ctx.save();
-  ctx.font = `600 30px ${FONT}`;
+  ctx.font = `900 30px ${FONT}`;
   const words = String(text || '').trim().split(/\s+/);
   const lines = [''];
   for (const word of words) {
@@ -190,10 +190,23 @@ function ornaments(ctx, x, y, w, h, opacity) {
 function logo(ctx, img, y, alpha) {
   const [iw, ih] = imageSize(img);
   if (!iw || !ih || alpha <= 0) return;
-  const scale = Math.min(196 / iw, 62 / ih);
+  const scale = Math.min(253 / iw, 52 / ih);
   ctx.save();
   ctx.globalAlpha *= alpha;
   ctx.drawImage(img, (W - iw * scale) / 2, y, iw * scale, ih * scale);
+  ctx.restore();
+}
+
+function signature(ctx, image, amount) {
+  ctx.save();
+  ctx.globalAlpha=amount;
+  logo(ctx,image,1038,1);
+  ctx.direction='ltr';
+  ctx.textAlign='center';
+  ctx.textBaseline='alphabetic';
+  ctx.font='600 25px Arial, sans-serif';
+  ctx.fillStyle=GOLD;
+  ctx.fillText('@misswakeiran',360,1118);
   ctx.restore();
 }
 
@@ -238,6 +251,7 @@ export function paint(canvas, t, data) {
     // inexact binary representation of 0.2. The tenth cut is [1.8, 2).
     const index = Math.min(9, Math.floor(t * 5));
     const phase = t * 5 - index;
+    signature(ctx,data.logo,1);
     type(ctx, 'گالری لبخند', 360, 212, 43, 700);
     ctx.strokeStyle = 'rgba(217,191,133,.5)';
     ctx.lineWidth = 1;
@@ -309,7 +323,7 @@ export function paint(canvas, t, data) {
       type(ctx, 'امتیاز شباهت از ۱۰۰', 360, 994, 25, 500, CREAM);
       ctx.restore();
     }
-    logo(ctx, data.logo, 1057, ease(progress(t, 3.55, 4.2)));
+    signature(ctx,data.logo,1);
   }
   demoMark(ctx, data.demo);
   ctx.restore();
