@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 92" fill="none">
+<defs>
+ <linearGradient id="body" x1="25" y1="9" x2="75" y2="87" gradientUnits="userSpaceOnUse"><stop stop-color="#fff1f9"/><stop offset=".28" stop-color="#ffafd8"/><stop offset=".68" stop-color="#f568ac"/><stop offset="1" stop-color="#bd347a"/></linearGradient>
+ <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="translate(31 28) rotate(52) scale(56 48)" gradientUnits="userSpaceOnUse"><stop stop-color="#ffd9ee" stop-opacity=".7"/><stop offset="1" stop-color="#ffd9ee" stop-opacity="0"/></radialGradient>
+ <linearGradient id="shine" x1="19" y1="18" x2="35" y2="34" gradientUnits="userSpaceOnUse"><stop stop-color="white" stop-opacity=".88"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+ <clipPath id="heart"><path d="M50 24 C38 5 14 5 8 23 C0 46 24 62 45 84 Q50 90 55 84 C76 62 100 46 92 23 C86 5 62 5 50 24 Z"/></clipPath>
+</defs>
+<g clip-path="url(#heart)">
+ <path d="M50 24 C38 5 14 5 8 23 C0 46 24 62 45 84 Q50 90 55 84 C76 62 100 46 92 23 C86 5 62 5 50 24 Z" fill="url(#body)"/>
+ <path d="M50 24 C38 5 14 5 8 23 C0 46 24 62 45 84 Q50 90 55 84 C76 62 100 46 92 23 C86 5 62 5 50 24 Z" fill="url(#glow)"/>
+ <path d="M15 32 C15 20 27 15 37 20" stroke="url(#shine)" stroke-width="5" stroke-linecap="round"/>
+ <path d="M63 18 C74 13 84 19 86 29" stroke="white" stroke-opacity=".25" stroke-width="2.2" stroke-linecap="round"/>
+ <path d="M69 62 Q60 74 51 80" stroke="#fff1f9" stroke-opacity=".2" stroke-width="2" stroke-linecap="round"/>
+</g>
+</svg>

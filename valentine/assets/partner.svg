@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192"><defs>
+<linearGradient id="cherry" x1=".15" y1="0" x2=".8" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#ffabbf"/><stop offset=".22" stop-color="#ff4777"/><stop offset=".58" stop-color="#eb1557"/><stop offset="1" stop-color="#930d48"/></linearGradient>
+<linearGradient id="pink" x1=".1" y1="0" x2=".85" y2="1"><stop stop-color="#fff0f5"/><stop offset=".25" stop-color="#ffa9d6"/><stop offset=".65" stop-color="#ed5cb0"/><stop offset="1" stop-color="#aa277c"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#fffbd2"/><stop offset=".3" stop-color="#ffe67d"/><stop offset=".65" stop-color="#ffbf36"/><stop offset="1" stop-color="#d3770b"/></linearGradient>
+<linearGradient id="blue" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#d8fbff"/><stop offset=".28" stop-color="#6bd7ff"/><stop offset=".65" stop-color="#338cfa"/><stop offset="1" stop-color="#2942a8"/></linearGradient>
+<linearGradient id="navy" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#9cd2f7"/><stop offset=".22" stop-color="#4579bd"/><stop offset=".55" stop-color="#263e7b"/><stop offset="1" stop-color="#101e47"/></linearGradient>
+<linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c0ffce"/><stop offset=".28" stop-color="#68e8a9"/><stop offset="1" stop-color="#138d7e"/></linearGradient>
+<linearGradient id="skin" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#ffedda"/><stop offset=".4" stop-color="#ffc6a7"/><stop offset="1" stop-color="#df806f"/></linearGradient>
+<linearGradient id="skin2" x1=".2" y1="0" x2=".7" y2="1"><stop stop-color="#ffdbb6"/><stop offset=".4" stop-color="#dc9b73"/><stop offset="1" stop-color="#a95045"/></linearGradient>
+<linearGradient id="lilac" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#f4e7ff"/><stop offset=".3" stop-color="#cba3ff"/><stop offset="1" stop-color="#8150ce"/></linearGradient>
+<filter id="shadow" x="-35%" y="-35%" width="170%" height="180%"><feDropShadow dx="0" dy="7" stdDeviation="4" flood-color="#020b28" flood-opacity=".4"/></filter>
+<path id="heart" d="M0 22C-35-5-61-29-61-53-61-77-29-91 0-66 29-91 61-77 61-53 61-29 35-5 0 22Z"/>
+<path id="spark" d="M0-11 3-3 11 0 3 3 0 11-3 3-11 0-3-3Z"/>
+</defs><g filter="url(#shadow)">
+<g transform="translate(68 133) rotate(-18) scale(.83)"><use href="#heart" fill="url(#pink)" stroke="#ffbfdf" stroke-width="2"/><path d="M-46-50C-47-65-32-72-20-67" fill="none" stroke="#fff5ff" stroke-width="8" stroke-linecap="round" opacity=".85"/><path d="M-42-29Q-21-2 0 12" fill="none" stroke="#ffd9ee" stroke-width="3" stroke-linecap="round" opacity=".42"/></g>
+<g transform="translate(126 144) rotate(17) scale(.86)"><use href="#heart" fill="url(#cherry)" stroke="#ff719c" stroke-width="2"/><path d="M-45-50C-46-65-32-71-20-67" fill="none" stroke="#fff2f6" stroke-width="8" stroke-linecap="round" opacity=".9"/><path d="M39-57Q48-47 41-34" fill="none" stroke="#ffbad0" stroke-width="4" stroke-linecap="round" opacity=".65"/></g></g>
+<use href="#spark" transform="translate(146 37) scale(.7)" fill="#ffedc4"/><circle cx="164" cy="56" r="3" fill="#ffbed9"/></svg>
